@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GYM Napok</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0c10" />
+  <!-- iOS PWA beállítások -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GYM Napok" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #16181f;
+      --border: #262934;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 480px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.35rem; margin: 0; font-weight: 700; }
+    .date-badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .summary-output {
+      white-space: pre-line;
+      font-size: 1.02rem;
+      font-weight: 500;
+    }
+    .week-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #222530;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      padding: 11px 14px;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      margin-top: 12px;
+      background: #0f1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    .row-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 20px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #052e16;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏋️ GYM Kimutató</h1>
+      <span class="date-badge" id="todayLabel"></span>
+    </header>
+
+    <div class="card">
+      <div class="summary-output" id="outputText">Betöltés...</div>
+      <div class="week-labels">
+        <span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="acceptBtn" style="display:none;"></button>
+        <button class="btn-secondary" id="copyBtn">📋 Kimutatás másolása</button>
+      </div>
+    </div>
+
+    <details id="rawDetails">
+      <summary>📝 Jegyzet adatok megtekintése / kézi beillesztése</summary>
+      <textarea id="rawInput" placeholder="Illeszd be ide a Gym data jegyzet sorait..."></textarea>
+      <div class="row-btns">
+        <button class="btn-primary" id="recalcBtn" style="padding:10px;">Frissítés</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="toast" id="toast">Másolva a vágólapra!</div>
+
+  <script>
+    const MONTHS_HU = {
+      'jan': 0, 'január': 0,
+      'feb': 1, 'febr': 1, 'február': 1,
+      'már': 2, 'márc': 2, 'március': 2,
+      'ápr': 3, 'április': 3,
+      'máj': 4, 'május': 4,
+      'jún': 5, 'június': 5,
+      'júl': 6, 'július': 6,
+      'aug': 7, 'augusztus': 7,
+      'sze': 8, 'szept': 8, 'szeptember': 8,
+      'okt': 9, 'október': 9,
+      'nov': 10, 'november': 10,
+      'dec': 11, 'december': 11
+    };
+
+    const SAMPLE_DATA = `2026. dec. 2. - pull day
+2026. dec. 3. - push day
+2026. dec. 5. - leg day
+2026. dec. 6. - pull day
+—— ÚJ HÉT ——
+2026. dec. 8. - push day`;
+
+    function startOfDay(d) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function dateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMondayOfWeek(d) {
+      const clean = startOfDay(d);
+      const day = clean.getDay(); // 0 = V, 1 = H ... 6 = Szo
+      const diff = day === 0 ? -6 : 1 - day;
+      clean.setDate(clean.getDate() + diff);
+      return clean;
+    }
+
+    function parseLine(line) {
+      // Formátum: "2026. dec. 8. - push day"
+      const match = line.trim().match(/^(\d{4})\.\s*([a-záéíóöőúüű]+)\.?\s*(\d{1,2})\.?\s*[-–—]\s*(push|pull|leg)\s*day/i);
+      if (!match) return null;
+      const year = parseInt(match[1], 10);
+      const monthStr = match[2].toLowerCase();
+      const day = parseInt(match[3], 10);
+      const type = match[4].toLowerCase();
+      if (!(monthStr in MONTHS_HU)) return null;
+      const date = new Date(year, MONTHS_HU[monthStr], day);
+      return { date, key: dateKey(date), type };
+    }
+
+    function parseEntries(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const entries = [];
+      for (const line of lines) {
+        if (!line.trim() || line.includes('ÚJ HÉT')) continue;
+        const parsed = parseLine(line);
+        if (parsed) entries.push(parsed);
+      }
+      entries.sort((a, b) => a.date - b.date);
+      return entries;
+    }
+
+    function formatTypeLine(type, count, required, optional = false) {
+      if (optional) {
+        if (count === 0) return `⚪️ 1 ${type} day opcionális`;
+        return `🟢 ${count} ${type} day kész`;
+      }
+      const rem = Math.max(0, required - count);
+      if (count === 0) return `🔴 ${required} ${type} day szükséges`;
+      if (rem > 0) return `🟡 ${count} ${type} day kész, ${rem} szükséges`;
+      return `🟢 ${count} ${type} day kész`;
+    }
+
+    function analyze(rawText) {
+      const today = startOfDay(new Date());
+      const todayKey = dateKey(today);
+      const monday = getMondayOfWeek(today);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const allEntries = parseEntries(rawText);
+      const byDate = new Map();
+      for (const e of allEntries) {
+        byDate.set(e.key, e.type);
+      }
+
+      // Jelenlegi hét (H-V) edzései
+      const weekEntries = allEntries.filter(e => e.date >= monday && e.date <= sunday);
+      const pushCount = weekEntries.filter(e => e.type === 'push').length;
+      const pullCount = weekEntries.filter(e => e.type === 'pull').length;
+      const legCount  = weekEntries.filter(e => e.type === 'leg').length;
+
+      const pushLine = formatTypeLine('push', pushCount, 2, false);
+      const pullLine = formatTypeLine('pull', pullCount, 2, false);
+      const legLine  = formatTypeLine('leg',  legCount,  1, true);
+
+      // Utolsó edzés (mai vagy korábbi)
+      const pastOrToday = allEntries.filter(e => e.date <= today);
+      let lastWorkoutLine = '🔙Utolsó edzés: nincs adat';
+      if (pastOrToday.length > 0) {
+        const last = pastOrToday[pastOrToday.length - 1];
+        const diffDays = Math.round((today - last.date) / (1000 * 60 * 60 * 24));
+        let rel = 'ma';
+        if (diffDays === 1) rel = 'tegnap';
+        else if (diffDays > 1) rel = `${diffDays} napja`;
+        lastWorkoutLine = `🔙Utolsó edzés: ${last.type} day - ${rel}`;
+      }
+
+      // Heti nézet szimbólumai (H-V)
+      const symbols = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const k = dateKey(d);
+        const trained = byDate.has(k);
+        if (k === todayKey) {
+          symbols.push(trained ? '🔷' : '◻️');
+        } else if (d < today) {
+          symbols.push(trained ? '🟦' : '__');
+        } else {
+          symbols.push('❔');
+        }
+      }
+
+      // Napi ajánlás kiszámítása
+      const trainedToday = byDate.has(todayKey);
+      let recommendation = null; // 'push' | 'pull' | 'leg' | 'rest' | null
+
+      if (!trainedToday) {
+        const y1 = new Date(today); y1.setDate(today.getDate() - 1);
+        const y2 = new Date(today); y2.setDate(today.getDate() - 2);
+        const y1Type = byDate.get(dateKey(y1)) || null;
+        const y2Type = byDate.get(dateKey(y2)) || null;
+
+        const totalRequiredDone = Math.min(pushCount, 2) + Math.min(pullCount, 2) + Math.min(legCount, 1);
+
+        if (y1Type && y2Type) {
+          // 3 egymást követő edzésnap tiltása -> rest day
+          recommendation = 'rest';
+        } else if (totalRequiredDone >= 5) {
+          // Már megvolt az 5/5 a héten -> csak rest day
+          recommendation = 'rest';
+        } else {
+          // Hiányzó szükséges edzéstípusok (push: max 2, pull: max 2)
+          const needed = [];
+          if (pushCount < 2) needed.push('push');
+          if (pullCount < 2) needed.push('pull');
+
+          // Szűrés: egymás után nem lehet két ugyanolyan nap
+          const allowedNeeded = needed.filter(t => t !== y1Type);
+
+          if (allowedNeeded.length === 1) {
+            recommendation = allowedNeeded[0];
+          } else if (allowedNeeded.length > 1) {
+            // A legrégebben hiányzó szükséges edzéstípust részesítjük előnyben
+            let oldestType = allowedNeeded[0];
+            let oldestTime = Infinity;
+            for (const t of allowedNeeded) {
+              const prevOfType = [...pastOrToday].reverse().find(e => e.type === t);
+              const tTime = prevOfType ? prevOfType.date.getTime() : -Infinity;
+              if (tTime < oldestTime) {
+                oldestTime = tTime;
+                oldestType = t;
+              }
+            }
+            recommendation = oldestType;
+          } else {
+            // Ha a szükségesekből már csak az van hátra, ami tegnap volt (pl. tegnap push, és már csak 1 push hiányzik),
+            // akkor választható az opcionális leg day (ha tegnap nem leg volt és még nincs kész), különben rest day
+            if (legCount < 1 && y1Type !== 'leg') {
+              recommendation = 'leg';
+            } else {
+              recommendation = 'rest';
+            }
+          }
+        }
+      }
+
+      const lines = [
+        pushLine,
+        pullLine,
+        legLine,
+        '',
+        lastWorkoutLine,
+        '',
+        '📆Heti nézet:',
+        symbols.join(' ')
+      ];
+
+      if (recommendation) {
+        lines.push('', `💡Ajánlat: ${recommendation} day`);
+      }
+
+      return {
+        text: lines.join('\n'),
+        recommendation
+      };
+    }
+
+    function render(rawText) {
+      const today = new Date();
+      document.getElementById('todayLabel').textContent = today.toLocaleDateString('hu-HU', {
+        month: 'short', day: 'numeric', weekday: 'short'
+      });
+
+      const result = analyze(rawText);
+      document.getElementById('outputText').textContent = result.text;
+
+      const acceptBtn = document.getElementById('acceptBtn');
+      if (result.recommendation && result.recommendation !== 'rest') {
+        const shortcutName = `Gym - ${result.recommendation} day`;
+        acceptBtn.style.display = 'block';
+        acceptBtn.textContent = `✅ Elfogadom (${result.recommendation} day indítása)`;
+        acceptBtn.onclick = () => {
+          window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
+        };
+      } else {
+        acceptBtn.style.display = 'none';
+      }
+    }
+
+    // Adatok betöltése URL paraméterből (?data=...) vagy localStorage-ből
+    const params = new URLSearchParams(window.location.search);
+    const urlData = params.get('data');
+    let initialData = localStorage.getItem('gym_data') || SAMPLE_DATA;
+
+    if (urlData && urlData.trim()) {
+      initialData = urlData.trim();
+      localStorage.setItem('gym_data', initialData);
+    }
+
+    const rawInput = document.getElementById('rawInput');
+    rawInput.value = initialData;
+    render(initialData);
+
+    document.getElementById('recalcBtn').addEventListener('click', () => {
+      const val = rawInput.value.trim();
+      localStorage.setItem('gym_data', val);
+      render(val);
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const text = document.getElementById('outputText').textContent;
+      await navigator.clipboard.writeText(text);
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -723,4 +723,189 @@
       const plainLines = [
         formatTypeLine('push', pushCount, 2, false),
         formatTypeLine('pull', pullCount, 2, false),
-        formatTypeLine('leg',
+        formatTypeLine('leg',  legCount,  1, true),
+        '',
+        `🔙Utolsó edzés: ${lastWorkoutText.replace(' • ', ' - ')}`,
+        '',
+        '📆Heti nézet:',
+        symbols.join(' ')
+      ];
+      if (recommendation) {
+        plainLines.push('', `💡Ajánlat: ${recommendation} day`);
+      }
+
+      return {
+        monday,
+        sunday,
+        pushCount,
+        pullCount,
+        legCount,
+        totalWeekWorkouts: weekEntries.length,
+        lastWorkoutText,
+        days,
+        todayType,
+        recommendation,
+        reason,
+        plainText: plainLines.join('\n')
+      };
+    }
+
+    function renderSplitRow(name, count, target, colorVar, segClass, isOptional = false) {
+      const done = count >= target;
+      let dotColor = 'var(--red)';
+      let statusText = `${target} szükséges`;
+
+      if (isOptional) {
+        dotColor = done ? 'var(--green)' : 'var(--muted)';
+        statusText = done ? `${count} kész` : '1 opcionális';
+      } else if (done) {
+        dotColor = 'var(--green)';
+        statusText = `${count} kész`;
+      } else if (count > 0) {
+        dotColor = '#facc15';
+        statusText = `${count} kész, ${target - count} szükséges`;
+      }
+
+      const segCount = Math.max(target, count);
+      let segmentsHtml = '';
+      for (let i = 0; i < segCount; i++) {
+        const filled = i < count;
+        const fillClass = filled ? (done ? 'filled-done' : segClass) : '';
+        segmentsHtml += `<div class="progress-seg ${fillClass}"></div>`;
+      }
+
+      return `
+        <div class="split-row">
+          <div class="split-header">
+            <div class="split-name">
+              <span class="status-dot" style="background:${dotColor};"></span>
+              <span>${name}</span>
+            </div>
+            <span class="split-status">${statusText}</span>
+          </div>
+          <div class="progress-track" style="grid-template-columns: repeat(${segCount}, 1fr);">
+            ${segmentsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function render(rawText) {
+      const today = new Date();
+      document.getElementById('todayLabel').textContent = today.toLocaleDateString('hu-HU', {
+        month: 'short', day: 'numeric', weekday: 'short'
+      });
+
+      const data = analyze(rawText);
+      latestPlainText = data.plainText;
+
+      // Hét intervallum felirat
+      const mStr = data.monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
+      const sStr = data.sunday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
+      document.getElementById('weekRangeLabel').textContent = `${mStr} – ${sStr}`;
+      document.getElementById('weeklyCountBadge').textContent = `${data.totalWeekWorkouts} / 5 edzés`;
+
+      // Hero kártya beállítása
+      const heroCard = document.getElementById('heroCard');
+      const heroIcon = document.getElementById('heroIcon');
+      const heroTag = document.getElementById('heroTag');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSub = document.getElementById('heroSub');
+      const acceptBtn = document.getElementById('acceptBtn');
+
+      const themeMap = {
+        push: { color: 'var(--push)', glow: 'var(--push-glow)', icon: '💪' },
+        pull: { color: 'var(--pull)', glow: 'var(--pull-glow)', icon: '🦍' },
+        leg:  { color: 'var(--leg)',  glow: 'var(--leg-glow)',  icon: '🦵' },
+        rest: { color: 'var(--green)', glow: 'var(--green-glow)', icon: '🔋' }
+      };
+
+      if (data.todayType) {
+        heroCard.style.setProperty('--hero-color', 'var(--green)');
+        heroCard.style.setProperty('--hero-glow', 'var(--green-glow)');
+        heroIcon.textContent = '✅';
+        heroTag.textContent = 'MAI EDZÉS PIPÁLVA';
+        heroTitle.textContent = `${data.todayType} day kész`;
+        heroSub.textContent = 'A mai napra már rögzítetted az edzést.';
+        acceptBtn.style.display = 'none';
+      } else if (data.recommendation === 'rest') {
+        heroCard.style.setProperty('--hero-color', 'var(--green)');
+        heroCard.style.setProperty('--hero-glow', 'var(--green-glow)');
+        heroIcon.textContent = '🔋';
+        heroTag.textContent = 'MAI AJÁNLAT';
+        heroTitle.textContent = 'Rest day';
+        heroSub.textContent = data.reason;
+        acceptBtn.style.display = 'none';
+      } else {
+        const t = themeMap[data.recommendation];
+        heroCard.style.setProperty('--hero-color', t.color);
+        heroCard.style.setProperty('--hero-glow', t.glow);
+        heroIcon.textContent = t.icon;
+        heroTag.textContent = 'MAI AJÁNLAT';
+        heroTitle.textContent = `${data.recommendation} day`;
+        heroSub.textContent = data.reason;
+
+        const shortcutName = `Gym - ${data.recommendation} day`;
+        acceptBtn.style.display = 'flex';
+        acceptBtn.innerHTML = `<span>▶</span> <span>Elfogadom (${data.recommendation} day indítása)</span>`;
+        acceptBtn.onclick = () => {
+          window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
+        };
+      }
+
+      // Heti naptár csempék
+      const weekGrid = document.getElementById('weekGrid');
+      weekGrid.innerHTML = data.days.map(d => {
+        let icon = d.dayNum;
+        if (d.state === 'trained' || d.state === 'trained-today') icon = '✓';
+        else if (d.state === 'rest') icon = '—';
+
+        return `
+          <div class="day-cell ${d.state}">
+            <span class="day-name">${d.label}</span>
+            <div class="day-dot">${icon}</div>
+            <span class="day-type-tag">${d.type ? d.type : ''}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Split progress sávok
+      document.getElementById('splitList').innerHTML =
+        renderSplitRow('Push day', data.pushCount, 2, 'var(--push)', 'filled-push', false) +
+        renderSplitRow('Pull day', data.pullCount, 2, 'var(--pull)', 'filled-pull', false) +
+        renderSplitRow('Leg day',  data.legCount,  1, 'var(--leg)',  'filled-leg',  true);
+
+      // Utolsó edzés
+      document.getElementById('lastWorkoutBadge').textContent = data.lastWorkoutText;
+    }
+
+    // Adatok betöltése
+    const params = new URLSearchParams(window.location.search);
+    const urlData = params.get('data');
+    let initialData = localStorage.getItem('gym_data') || SAMPLE_DATA;
+
+    if (urlData && urlData.trim()) {
+      initialData = urlData.trim();
+      localStorage.setItem('gym_data', initialData);
+    }
+
+    const rawInput = document.getElementById('rawInput');
+    rawInput.value = initialData;
+    render(initialData);
+
+    document.getElementById('recalcBtn').addEventListener('click', () => {
+      const val = rawInput.value.trim();
+      localStorage.setItem('gym_data', val);
+      render(val);
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(latestPlainText);
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+
+  </script>
+</body>
+</html>

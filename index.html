@@ -239,6 +239,59 @@
       transform: scale(0.97);
     }
 
+    /* Kisebb alternatív opció gombok az ajánlás alatt */
+    .alt-options-wrap {
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .alt-options-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-align: center;
+    }
+
+    .alt-options-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .alt-options-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .alt-options-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .btn-alt {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-alt:active {
+      transform: scale(0.96);
+    }
+
+    .btn-alt.alt-push { border-color: rgba(59, 130, 246, 0.35); color: var(--push); }
+    .btn-alt.alt-pull { border-color: rgba(168, 85, 247, 0.35); color: var(--pull); }
+    .btn-alt.alt-leg  { border-color: rgba(245, 158, 11, 0.35); color: var(--leg); }
+
     /* Week Calendar Grid */
     .week-grid {
       display: grid;
@@ -531,6 +584,10 @@
         </div>
       </div>
       <button class="btn-accept" id="acceptBtn" style="display:none;"></button>
+      <div class="alt-options-wrap" id="altOptionsWrap" style="display:none;">
+        <div class="alt-options-label">Másik opció választása</div>
+        <div class="alt-options-grid" id="altOptionsGrid"></div>
+      </div>
     </div>
 
     <!-- Heti naptár -->
@@ -589,7 +646,9 @@
       'dec': 11, 'december': 11
     };
 
+    const SHORT_MONTHS_HU = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
     const DAY_NAMES = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
+    const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 
     const SAMPLE_DATA = `2026. dec. 2. - pull day
 2026. dec. 3. - push day
@@ -630,6 +689,37 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function formatTodayNoteLine(workoutType, dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = SHORT_MONTHS_HU[dateObj.getMonth()];
+      const d = dateObj.getDate();
+      return `${y}. ${m} ${d}. - ${workoutType} day`;
+    }
+
+    function appendWorkoutToRaw(rawText, workoutType) {
+      const todayLine = formatTodayNoteLine(workoutType, new Date());
+      const trimmed = (rawText || '').trim();
+      const lines = trimmed ? trimmed.split(/\r?\n/) : [];
+      const todayKey = dateKey(new Date());
+
+      // Ha a mai napra még nincs sor a szövegben, hozzáfűzzük; ha van, frissítjük a típusát
+      let replaced = false;
+      const updatedLines = lines.map((line) => {
+        const parsed = parseLine(line);
+        if (parsed && parsed.key === todayKey) {
+          replaced = true;
+          return todayLine;
+        }
+        return line;
+      });
+
+      if (!replaced) {
+        updatedLines.push(todayLine);
+      }
+
+      return updatedLines.join('\n');
     }
 
     function getMondayOfWeek(d) {
@@ -857,6 +947,17 @@
       `;
     }
 
+    function triggerWorkoutAndUpdate(workoutType) {
+      const rawInput = document.getElementById('rawInput');
+      const updatedRaw = appendWorkoutToRaw(rawInput.value, workoutType);
+      rawInput.value = updatedRaw;
+      localStorage.setItem('gym_data', updatedRaw);
+      render(updatedRaw);
+
+      const shortcutName = `Gym - ${workoutType} day`;
+      window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
+    }
+
     function render(rawText) {
       const today = new Date();
       document.getElementById('todayLabel').textContent = today.toLocaleDateString('hu-HU', {
@@ -877,6 +978,8 @@
       const heroTitle = document.getElementById('heroTitle');
       const heroSub = document.getElementById('heroSub');
       const acceptBtn = document.getElementById('acceptBtn');
+      const altOptionsWrap = document.getElementById('altOptionsWrap');
+      const altOptionsGrid = document.getElementById('altOptionsGrid');
 
       const themeMap = {
         push: { color: 'var(--push)', glow: 'var(--push-glow)', icon: '💪' },
@@ -884,6 +987,9 @@
         leg:  { color: 'var(--leg)',  glow: 'var(--leg-glow)',  icon: '🦵' },
         rest: { color: 'var(--green)', glow: 'var(--green-glow)', icon: '🔋' }
       };
+
+      altOptionsWrap.style.display = 'none';
+      altOptionsGrid.innerHTML = '';
 
       if (data.todayType) {
         heroCard.style.setProperty('--hero-color', 'var(--green)');
@@ -901,6 +1007,18 @@
         heroTitle.textContent = 'Rest day';
         heroSub.textContent = data.reason;
         acceptBtn.style.display = 'none';
+
+        // Rest day esetén a másik 3 edzésopció kisebb gombokként
+        altOptionsWrap.style.display = 'block';
+        altOptionsGrid.className = 'alt-options-grid cols-3';
+        ALL_WORKOUT_TYPES.forEach((type) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-alt alt-${type}`;
+          btn.innerHTML = `<span>${themeMap[type].icon}</span><span>${type} day</span>`;
+          btn.addEventListener('click', () => triggerWorkoutAndUpdate(type));
+          altOptionsGrid.appendChild(btn);
+        });
       } else {
         const t = themeMap[data.recommendation];
         heroCard.style.setProperty('--hero-color', t.color);
@@ -910,12 +1028,22 @@
         heroTitle.textContent = `${data.recommendation} day`;
         heroSub.textContent = data.reason;
 
-        const shortcutName = `Gym - ${data.recommendation} day`;
         acceptBtn.style.display = 'flex';
         acceptBtn.innerHTML = `<span>▶</span> <span>Elfogadom (${data.recommendation} day indítása)</span>`;
-        acceptBtn.onclick = () => {
-          window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
-        };
+        acceptBtn.onclick = () => triggerWorkoutAndUpdate(data.recommendation);
+
+        // Normál edzésajánlat esetén a másik 2 opció kisebb gombokként
+        const otherTypes = ALL_WORKOUT_TYPES.filter((type) => type !== data.recommendation);
+        altOptionsWrap.style.display = 'block';
+        altOptionsGrid.className = 'alt-options-grid cols-2';
+        otherTypes.forEach((type) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-alt alt-${type}`;
+          btn.innerHTML = `<span>${themeMap[type].icon}</span><span>${type} day</span>`;
+          btn.addEventListener('click', () => triggerWorkoutAndUpdate(type));
+          altOptionsGrid.appendChild(btn);
+        });
       }
 
       const weekGrid = document.getElementById('weekGrid');

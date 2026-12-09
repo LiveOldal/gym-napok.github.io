@@ -5,29 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GYM Napok</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#090a0f" />
+  <meta name="theme-color" id="themeColorMeta" content="#090a0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" id="appleStatusBarMeta" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GYM Napok" />
   <style>
     :root {
-      --bg: #090a0f;
-      --surface: #13151d;
-      --surface-elevated: #1a1d28;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --dim: #475569;
+      color-scheme: light dark;
 
-      --push: #3b82f6;
-      --push-glow: rgba(59, 130, 246, 0.25);
-      --pull: #a855f7;
-      --pull-glow: rgba(168, 85, 247, 0.25);
-      --leg: #f59e0b;
-      --leg-glow: rgba(245, 158, 11, 0.25);
-      --green: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.22);
-      --red: #ef4444;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-elevated: #eef2f7;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #94a3b8;
+      --card-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --hero-bg: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      --hero-border: rgba(15, 23, 42, 0.12);
+      --textarea-bg: #f8fafc;
+      --today-bg: rgba(15, 23, 42, 0.04);
+      --today-border: #0f172a;
+      --today-dot-border: rgba(15, 23, 42, 0.5);
+      --rest-dot-bg: rgba(15, 23, 42, 0.05);
+      --glow-1: rgba(59, 130, 246, 0.12);
+      --glow-2: rgba(168, 85, 247, 0.1);
+
+      --push: #2563eb;
+      --push-glow: rgba(37, 99, 235, 0.22);
+      --pull: #9333ea;
+      --pull-glow: rgba(147, 51, 234, 0.22);
+      --leg: #d97706;
+      --leg-glow: rgba(217, 119, 6, 0.22);
+      --green: #059669;
+      --green-glow: rgba(5, 150, 105, 0.2);
+      --yellow: #eab308;
+      --red: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090a0f;
+        --surface: #13151d;
+        --surface-elevated: #1a1d28;
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --dim: #475569;
+        --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        --hero-bg: linear-gradient(145deg, #171b26 0%, #11131b 100%);
+        --hero-border: rgba(255, 255, 255, 0.12);
+        --textarea-bg: #0b0c12;
+        --today-bg: rgba(255, 255, 255, 0.06);
+        --today-border: #ffffff;
+        --today-dot-border: rgba(255, 255, 255, 0.55);
+        --rest-dot-bg: rgba(255, 255, 255, 0.04);
+        --glow-1: rgba(59, 130, 246, 0.14);
+        --glow-2: rgba(168, 85, 247, 0.12);
+
+        --push: #3b82f6;
+        --push-glow: rgba(59, 130, 246, 0.25);
+        --pull: #a855f7;
+        --pull-glow: rgba(168, 85, 247, 0.25);
+        --leg: #f59e0b;
+        --leg-glow: rgba(245, 158, 11, 0.25);
+        --green: #10b981;
+        --green-glow: rgba(16, 185, 129, 0.22);
+        --yellow: #facc15;
+        --red: #ef4444;
+      }
     }
 
     * {
@@ -39,8 +85,8 @@
       margin: 0;
       padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 32px);
       background:
-        radial-gradient(circle at 15% -10%, rgba(59, 130, 246, 0.14), transparent 45%),
-        radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.12), transparent 40%),
+        radial-gradient(circle at 15% -10%, var(--glow-1), transparent 45%),
+        radial-gradient(circle at 90% 10%, var(--glow-2), transparent 40%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
@@ -93,7 +139,7 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--card-shadow);
     }
 
     .section-label {
@@ -112,8 +158,8 @@
     .hero-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(145deg, #171b26 0%, #11131b 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-border);
     }
 
     .hero-card::before {
@@ -254,34 +300,34 @@
     }
     .day-cell.trained-today .day-dot {
       background: var(--green);
-      color: #042f2e;
+      color: #fff;
     }
     .day-cell.trained-today .day-name {
       color: var(--green);
     }
 
     .day-cell.today {
-      border: 1.5px solid #fff;
-      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--today-border);
+      background: var(--today-bg);
     }
     .day-cell.today .day-name {
-      color: #fff;
+      color: var(--text);
     }
     .day-cell.today .day-dot {
-      border: 1.5px dashed rgba(255, 255, 255, 0.55);
-      color: #fff;
+      border: 1.5px dashed var(--today-dot-border);
+      color: var(--text);
     }
 
     .day-cell.rest {
-      opacity: 0.55;
+      opacity: 0.6;
     }
     .day-cell.rest .day-dot {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--rest-dot-bg);
       color: var(--dim);
     }
 
     .day-cell.future {
-      opacity: 0.45;
+      opacity: 0.5;
     }
     .day-cell.future .day-dot {
       background: transparent;
@@ -418,7 +464,7 @@
       width: 100%;
       min-height: 140px;
       margin-top: 12px;
-      background: #0b0c12;
+      background: var(--textarea-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -447,7 +493,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: var(--green);
-      color: #042f2e;
+      color: #ffffff;
       font-weight: 700;
       font-size: 0.85rem;
       padding: 9px 18px;
@@ -455,7 +501,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
 
     .toast.show {
@@ -553,6 +599,27 @@
 2026. dec. 8. - push day`;
 
     let latestPlainText = '';
+
+    // Eszköz megjelenésének (dark / light) lekérése és szinkronizálása
+    const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function syncSystemTheme(isDark) {
+      const themeMeta = document.getElementById('themeColorMeta');
+      const appleMeta = document.getElementById('appleStatusBarMeta');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isDark ? '#090a0f' : '#f4f6fb');
+      }
+      if (appleMeta) {
+        appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      }
+    }
+
+    syncSystemTheme(darkSchemeQuery.matches);
+    if (darkSchemeQuery.addEventListener) {
+      darkSchemeQuery.addEventListener('change', (e) => syncSystemTheme(e.matches));
+    } else if (darkSchemeQuery.addListener) {
+      darkSchemeQuery.addListener((e) => syncSystemTheme(e.matches));
+    }
 
     function startOfDay(d) {
       return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -762,7 +829,7 @@
         dotColor = 'var(--green)';
         statusText = `${count} kész`;
       } else if (count > 0) {
-        dotColor = '#facc15';
+        dotColor = 'var(--yellow)';
         statusText = `${count} kész, ${target - count} szükséges`;
       }
 
@@ -799,13 +866,11 @@
       const data = analyze(rawText);
       latestPlainText = data.plainText;
 
-      // Hét intervallum felirat
       const mStr = data.monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       const sStr = data.sunday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       document.getElementById('weekRangeLabel').textContent = `${mStr} – ${sStr}`;
       document.getElementById('weeklyCountBadge').textContent = `${data.totalWeekWorkouts} / 5 edzés`;
 
-      // Hero kártya beállítása
       const heroCard = document.getElementById('heroCard');
       const heroIcon = document.getElementById('heroIcon');
       const heroTag = document.getElementById('heroTag');
@@ -853,7 +918,6 @@
         };
       }
 
-      // Heti naptár csempék
       const weekGrid = document.getElementById('weekGrid');
       weekGrid.innerHTML = data.days.map(d => {
         let icon = d.dayNum;
@@ -869,17 +933,14 @@
         `;
       }).join('');
 
-      // Split progress sávok
       document.getElementById('splitList').innerHTML =
         renderSplitRow('Push day', data.pushCount, 2, 'var(--push)', 'filled-push', false) +
         renderSplitRow('Pull day', data.pullCount, 2, 'var(--pull)', 'filled-pull', false) +
         renderSplitRow('Leg day',  data.legCount,  1, 'var(--leg)',  'filled-leg',  true);
 
-      // Utolsó edzés
       document.getElementById('lastWorkoutBadge').textContent = data.lastWorkoutText;
     }
 
-    // Adatok betöltése
     const params = new URLSearchParams(window.location.search);
     const urlData = params.get('data');
     let initialData = localStorage.getItem('gym_data') || SAMPLE_DATA;
@@ -905,7 +966,6 @@
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 1800);
     });
-
   </script>
 </body>
 </html>

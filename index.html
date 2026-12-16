@@ -427,10 +427,10 @@
       display: none;
     }
 
-    /* Szimmetrikus két-hónapos History rács (hét napjai mindkét szélen) */
+    /* Szimmetrikus két-hónapos History rács (hét napjai mindkét szélen, balra igazítva) */
     .dual-month-header {
       display: grid;
-      grid-template-columns: 24px 1fr 16px 1fr 24px;
+      grid-template-columns: 22px 1fr 16px 1fr 22px;
       align-items: center;
       margin-bottom: 12px;
     }
@@ -455,7 +455,7 @@
 
     .dual-history-grid {
       display: grid;
-      grid-template-columns: 24px 1fr 16px 1fr 24px;
+      grid-template-columns: 22px 1fr 16px 1fr 22px;
       align-items: start;
     }
 
@@ -477,20 +477,13 @@
     }
 
     .history-day-label {
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 700;
       color: var(--muted);
       line-height: 1;
       display: flex;
       align-items: center;
-    }
-
-    .history-day-labels.left .history-day-label {
       justify-content: flex-start;
-    }
-
-    .history-day-labels.right .history-day-label {
-      justify-content: flex-end;
     }
 
     .month-block-weeks {
@@ -971,7 +964,7 @@
       'január', 'február', 'március', 'április', 'május', 'június',
       'július', 'augusztus', 'szeptember', 'október', 'november', 'december'
     ];
-    const DAY_NAMES = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
+    const DAY_NAMES = ['H', 'K', 'Sz', 'Cs', 'P', 'Sz', 'V'];
     const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 

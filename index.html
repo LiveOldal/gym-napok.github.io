@@ -34,19 +34,20 @@
       --future-cell-border: rgba(15, 23, 42, 0.16);
       --out-month-bg: rgba(15, 23, 42, 0.02);
       --out-month-border: rgba(15, 23, 42, 0.09);
-      --glow-1: rgba(37, 99, 235, 0.12);
-      --glow-2: rgba(5, 150, 105, 0.1);
+      --glow-1: rgba(29, 78, 216, 0.12);
+      --glow-2: rgba(14, 165, 233, 0.12);
 
-      --push: #2563eb;
-      --push-glow: rgba(37, 99, 235, 0.22);
-      --pull: #059669;
-      --pull-glow: rgba(5, 150, 105, 0.22);
-      --leg: #9333ea;
-      --leg-glow: rgba(147, 51, 234, 0.22);
+      --push: #1d4ed8;
+      --push-glow: rgba(29, 78, 216, 0.24);
+      --pull: #0ea5e9;
+      --pull-glow: rgba(14, 165, 233, 0.24);
+      --leg: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      --leg-solid: #0f766e;
+      --leg-glow: rgba(13, 148, 136, 0.24);
       --done: #0284c7;
-      --done-glow: rgba(2, 132, 199, 0.2);
-      --rest-accent: #059669;
-      --rest-glow: rgba(5, 150, 105, 0.2);
+      --done-glow: rgba(2, 132, 199, 0.22);
+      --rest-accent: #0d9488;
+      --rest-glow: rgba(13, 148, 136, 0.2);
       --yellow: #eab308;
       --red: #dc2626;
     }
@@ -74,19 +75,20 @@
         --future-cell-border: rgba(255, 255, 255, 0.18);
         --out-month-bg: rgba(255, 255, 255, 0.02);
         --out-month-border: rgba(255, 255, 255, 0.1);
-        --glow-1: rgba(59, 130, 246, 0.14);
-        --glow-2: rgba(16, 185, 129, 0.12);
+        --glow-1: rgba(37, 99, 235, 0.16);
+        --glow-2: rgba(56, 189, 248, 0.13);
 
-        --push: #3b82f6;
-        --push-glow: rgba(59, 130, 246, 0.25);
-        --pull: #10b981;
-        --pull-glow: rgba(16, 185, 129, 0.25);
-        --leg: #a855f7;
-        --leg-glow: rgba(168, 85, 247, 0.25);
+        --push: #2563eb;
+        --push-glow: rgba(37, 99, 235, 0.28);
+        --pull: #38bdf8;
+        --pull-glow: rgba(56, 189, 248, 0.26);
+        --leg: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+        --leg-solid: #14b8a6;
+        --leg-glow: rgba(20, 184, 166, 0.26);
         --done: #38bdf8;
-        --done-glow: rgba(56, 189, 248, 0.22);
-        --rest-accent: #10b981;
-        --rest-glow: rgba(16, 185, 129, 0.22);
+        --done-glow: rgba(56, 189, 248, 0.24);
+        --rest-accent: #14b8a6;
+        --rest-glow: rgba(20, 184, 166, 0.22);
         --yellow: #facc15;
         --red: #ef4444;
       }
@@ -215,7 +217,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--hero-color, var(--push));
+      color: var(--hero-accent, var(--push));
     }
 
     .hero-title {
@@ -241,7 +243,7 @@
       font-size: 0.98rem;
       font-weight: 700;
       color: #fff;
-      background: var(--hero-color, var(--push));
+      background: var(--hero-bg-btn, var(--push));
       box-shadow: 0 8px 20px var(--hero-glow, var(--push-glow));
       cursor: pointer;
       display: flex;
@@ -305,9 +307,9 @@
       transform: scale(0.96);
     }
 
-    .btn-alt.alt-push { border-color: rgba(59, 130, 246, 0.35); color: var(--push); }
-    .btn-alt.alt-pull { border-color: rgba(16, 185, 129, 0.35); color: var(--pull); }
-    .btn-alt.alt-leg  { border-color: rgba(168, 85, 247, 0.35); color: var(--leg); }
+    .btn-alt.alt-push { border-color: rgba(37, 99, 235, 0.35); color: var(--push); }
+    .btn-alt.alt-pull { border-color: rgba(56, 189, 248, 0.35); color: var(--pull); }
+    .btn-alt.alt-leg  { border-color: rgba(20, 184, 166, 0.35); color: var(--leg-solid); }
 
     /* Week Calendar Grid */
     .week-grid {
@@ -325,7 +327,18 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      transition: transform 0.15s ease;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: transform 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .day-cell:active {
+      transform: scale(0.95);
+    }
+
+    .day-cell.selected {
+      box-shadow: 0 0 0 2px var(--text);
     }
 
     .day-name {
@@ -387,7 +400,7 @@
     }
 
     .day-cell.rest {
-      opacity: 0.6;
+      opacity: 0.65;
     }
     .day-cell.rest .day-dot {
       background: var(--rest-dot-bg);
@@ -395,12 +408,24 @@
     }
 
     .day-cell.future {
-      opacity: 0.5;
+      opacity: 0.55;
     }
     .day-cell.future .day-dot {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--dim);
+    }
+
+    .week-inspect-line {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .week-inspect-line:empty {
+      display: none;
     }
 
     /* Szimmetrikus két-hónapos History rács */
@@ -442,6 +467,7 @@
       gap: 3px;
       align-items: center;
       height: 100%;
+      padding-top: 15px;
     }
 
     .history-day-label {
@@ -469,10 +495,30 @@
     }
 
     .history-week-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .week-start-num {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      line-height: 12px;
+      height: 12px;
+      user-select: none;
+    }
+
+    .week-start-num.out-month {
+      opacity: 0.45;
+    }
+
+    .week-tiles-grid {
       display: grid;
       grid-template-rows: repeat(7, minmax(0, 1fr));
       gap: 3px;
-      min-width: 0;
     }
 
     .h-tile {
@@ -840,6 +886,7 @@
         <span id="weeklyCountBadge">0 / 5 edzés</span>
       </div>
       <div class="week-grid" id="weekGrid"></div>
+      <div class="week-inspect-line" id="weekInspectLine"></div>
     </div>
 
     <!-- 4. Szimmetrikus két-hónapos History nézet -->
@@ -1103,6 +1150,7 @@
       for (let wIdx = 0; wIdx < 6; wIdx++) {
         const weekMonday = new Date(startMonday);
         weekMonday.setDate(startMonday.getDate() + wIdx * 7);
+        const startInMonth = weekMonday.getMonth() === month && weekMonday.getFullYear() === year;
 
         const days = [];
         for (let dIdx = 0; dIdx < 7; dIdx++) {
@@ -1126,6 +1174,8 @@
         }
         weeks.push({
           monday: weekMonday,
+          startDayNum: weekMonday.getDate(),
+          startInMonth,
           days
         });
       }
@@ -1171,15 +1221,19 @@
         d.setDate(monday.getDate() + i);
         const k = dateKey(d);
         const trainedType = byDate.get(k) || null;
+        const dStr = d.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short' });
         let state = 'future';
         let symbol = '❔';
+        let infoText = `${dStr} • hátralévő nap`;
 
         if (k === todayKey) {
           state = trainedType ? 'trained-today' : 'today';
           symbol = trainedType ? '🔷' : '◻️';
+          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • ma`;
         } else if (d < today) {
           state = trainedType ? 'trained' : 'rest';
           symbol = trainedType ? '🟦' : '__';
+          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • rest day`;
         }
 
         symbols.push(symbol);
@@ -1187,7 +1241,8 @@
           label: DAY_NAMES[i],
           dayNum: d.getDate(),
           state,
-          type: trainedType
+          type: trainedType,
+          infoText
         });
       }
 
@@ -1335,6 +1390,7 @@
       const monthWeeks = buildFixedSixWeeks(monthObj.year, monthObj.month, byDate, today);
 
       return monthWeeks.map(week => {
+        const startCls = week.startInMonth ? '' : 'out-month';
         const tilesHtml = week.days.map(d => {
           const classes = ['h-tile'];
           let infoText = '';
@@ -1363,7 +1419,12 @@
           return `<button type="button" class="${classes.join(' ')}" data-info="${infoText}" data-interactive="${interactive}" aria-label="${infoText || 'Másik hónap napja'}"></button>`;
         }).join('');
 
-        return `<div class="history-week-col">${tilesHtml}</div>`;
+        return `
+          <div class="history-week-col">
+            <span class="week-start-num ${startCls}">${week.startDayNum}</span>
+            <div class="week-tiles-grid">${tilesHtml}</div>
+          </div>
+        `;
       }).join('');
     }
 
@@ -1451,17 +1512,18 @@
       const altOptionsGrid = document.getElementById('altOptionsGrid');
 
       const themeMap = {
-        push: { color: 'var(--push)', glow: 'var(--push-glow)', icon: '💪' },
-        pull: { color: 'var(--pull)', glow: 'var(--pull-glow)', icon: '🦍' },
-        leg:  { color: 'var(--leg)',  glow: 'var(--leg-glow)',  icon: '🦵' },
-        rest: { color: 'var(--rest-accent)', glow: 'var(--rest-glow)', icon: '🔋' }
+        push: { accent: 'var(--push)', btnBg: 'var(--push)', glow: 'var(--push-glow)', icon: '💪' },
+        pull: { accent: 'var(--pull)', btnBg: 'var(--pull)', glow: 'var(--pull-glow)', icon: '🦍' },
+        leg:  { accent: 'var(--leg-solid)', btnBg: 'var(--leg)', glow: 'var(--leg-glow)', icon: '🦵' },
+        rest: { accent: 'var(--rest-accent)', btnBg: 'var(--rest-accent)', glow: 'var(--rest-glow)', icon: '🔋' }
       };
 
       altOptionsWrap.style.display = 'none';
       altOptionsGrid.innerHTML = '';
 
       if (data.todayType) {
-        heroCard.style.setProperty('--hero-color', 'var(--done)');
+        heroCard.style.setProperty('--hero-accent', 'var(--done)');
+        heroCard.style.setProperty('--hero-bg-btn', 'var(--done)');
         heroCard.style.setProperty('--hero-glow', 'var(--done-glow)');
         heroIcon.textContent = '✅';
         heroTag.textContent = 'MAI EDZÉS PIPÁLVA';
@@ -1469,7 +1531,8 @@
         heroSub.textContent = 'A mai napra már rögzítetted az edzést.';
         acceptBtn.style.display = 'none';
       } else if (data.recommendation === 'rest') {
-        heroCard.style.setProperty('--hero-color', 'var(--rest-accent)');
+        heroCard.style.setProperty('--hero-accent', 'var(--rest-accent)');
+        heroCard.style.setProperty('--hero-bg-btn', 'var(--rest-accent)');
         heroCard.style.setProperty('--hero-glow', 'var(--rest-glow)');
         heroIcon.textContent = '🔋';
         heroTag.textContent = 'MAI AJÁNLAT';
@@ -1489,7 +1552,8 @@
         });
       } else {
         const t = themeMap[data.recommendation];
-        heroCard.style.setProperty('--hero-color', t.color);
+        heroCard.style.setProperty('--hero-accent', t.accent);
+        heroCard.style.setProperty('--hero-bg-btn', t.btnBg);
         heroCard.style.setProperty('--hero-glow', t.glow);
         heroIcon.textContent = t.icon;
         heroTag.textContent = 'MAI AJÁNLAT';
@@ -1521,6 +1585,9 @@
       document.getElementById('lastWorkoutBadge').textContent = data.lastWorkoutText;
 
       const weekGrid = document.getElementById('weekGrid');
+      const weekInspectEl = document.getElementById('weekInspectLine');
+      weekInspectEl.textContent = '';
+
       weekGrid.innerHTML = data.days.map(d => {
         let icon = d.dayNum;
         if (d.state === 'trained' || d.state === 'trained-today') icon = '✓';
@@ -1529,13 +1596,21 @@
         const typeCls = d.type ? `type-${d.type}` : '';
 
         return `
-          <div class="day-cell ${d.state} ${typeCls}">
+          <button type="button" class="day-cell ${d.state} ${typeCls}" data-info="${d.infoText}" aria-label="${d.infoText}">
             <span class="day-name">${d.label}</span>
             <div class="day-dot">${icon}</div>
             <span class="day-type-tag">${d.type ? d.type : ''}</span>
-          </div>
+          </button>
         `;
       }).join('');
+
+      weekGrid.querySelectorAll('.day-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          weekGrid.querySelectorAll('.day-cell.selected').forEach(el => el.classList.remove('selected'));
+          cell.classList.add('selected');
+          weekInspectEl.textContent = cell.getAttribute('data-info') || '';
+        });
+      });
 
       renderDualMonthHistory(data);
     }

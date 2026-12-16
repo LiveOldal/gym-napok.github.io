@@ -41,9 +41,9 @@
       --push-glow: rgba(29, 78, 216, 0.24);
       --pull: #0ea5e9;
       --pull-glow: rgba(14, 165, 233, 0.24);
-      --leg: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
-      --leg-solid: #0f766e;
-      --leg-glow: rgba(13, 148, 136, 0.24);
+      --leg: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+      --leg-solid: #059669;
+      --leg-glow: rgba(5, 150, 105, 0.25);
       --done: #0284c7;
       --done-glow: rgba(2, 132, 199, 0.22);
       --rest-accent: #0d9488;
@@ -82,9 +82,9 @@
         --push-glow: rgba(37, 99, 235, 0.28);
         --pull: #38bdf8;
         --pull-glow: rgba(56, 189, 248, 0.26);
-        --leg: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
-        --leg-solid: #14b8a6;
-        --leg-glow: rgba(20, 184, 166, 0.26);
+        --leg: linear-gradient(135deg, #14b8a6 0%, #10b981 100%);
+        --leg-solid: #10b981;
+        --leg-glow: rgba(16, 185, 129, 0.28);
         --done: #38bdf8;
         --done-glow: rgba(56, 189, 248, 0.24);
         --rest-accent: #14b8a6;
@@ -309,7 +309,7 @@
 
     .btn-alt.alt-push { border-color: rgba(37, 99, 235, 0.35); color: var(--push); }
     .btn-alt.alt-pull { border-color: rgba(56, 189, 248, 0.35); color: var(--pull); }
-    .btn-alt.alt-leg  { border-color: rgba(20, 184, 166, 0.35); color: var(--leg-solid); }
+    .btn-alt.alt-leg  { border-color: rgba(16, 185, 129, 0.35); color: var(--leg-solid); }
 
     /* Week Calendar Grid */
     .week-grid {
@@ -421,7 +421,6 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text);
-      text-transform: capitalize;
     }
 
     .week-inspect-line:empty {
@@ -656,7 +655,6 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text);
-      text-transform: capitalize;
     }
 
     .history-inspect-line:empty {
@@ -958,6 +956,7 @@
       'július', 'augusztus', 'szeptember', 'október', 'november', 'december'
     ];
     const DAY_NAMES = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
+    const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 
     const SAMPLE_DATA = `Gym data
@@ -1020,6 +1019,13 @@
     function formatMonthLabel(year, month, currentYear) {
       const monthName = FULL_MONTHS_HU[month];
       return year === currentYear ? monthName : `${year}. ${monthName}`;
+    }
+
+    function formatFullDayDate(dateObj, dayIdx) {
+      const monthLabel = SHORT_MONTHS_HU[dateObj.getMonth()];
+      const dayNum = dateObj.getDate();
+      const fullDay = FULL_DAY_NAMES[dayIdx];
+      return `${monthLabel} ${dayNum}., ${fullDay}`;
     }
 
     function getPrevMonthObj(year, month) {
@@ -1166,6 +1172,7 @@
             date: dayDate,
             key: k,
             inTargetMonth,
+            dayIdx: dIdx,
             dayLabel: DAY_NAMES[dIdx],
             type: trainedType,
             isToday,
@@ -1221,19 +1228,19 @@
         d.setDate(monday.getDate() + i);
         const k = dateKey(d);
         const trainedType = byDate.get(k) || null;
-        const dStr = d.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short' });
+        const dStr = formatFullDayDate(d, i);
         let state = 'future';
         let symbol = '❔';
-        let infoText = `${dStr} • hátralévő nap`;
+        let infoText = `${dStr} • Hátralévő nap`;
 
         if (k === todayKey) {
           state = trainedType ? 'trained-today' : 'today';
           symbol = trainedType ? '🔷' : '◻️';
-          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • ma`;
+          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • Ma`;
         } else if (d < today) {
           state = trainedType ? 'trained' : 'rest';
           symbol = trainedType ? '🟦' : '__';
-          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • rest day`;
+          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • Rest day`;
         }
 
         symbols.push(symbol);
@@ -1400,19 +1407,19 @@
             classes.push('t-out-month');
             interactive = false;
           } else {
-            const dStr = d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short' });
+            const dStr = formatFullDayDate(d.date, d.dayIdx);
             if (d.type) {
               classes.push(`t-${d.type}`);
               if (d.isToday) classes.push('t-today-trained');
               infoText = `${dStr} • ${d.type} day`;
             } else if (d.isToday) {
               classes.push('t-today-empty');
-              infoText = `${dStr} • ma`;
+              infoText = `${dStr} • Ma`;
             } else if (d.isFuture) {
               classes.push('t-future');
-              infoText = `${dStr} • hátralévő nap`;
+              infoText = `${dStr} • Hátralévő nap`;
             } else {
-              infoText = `${dStr} • rest day`;
+              infoText = `${dStr} • Rest day`;
             }
           }
 

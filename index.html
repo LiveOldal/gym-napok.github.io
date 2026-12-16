@@ -403,100 +403,75 @@
       color: var(--dim);
     }
 
-    /* Month History Header & Controls */
-    .month-header {
+    /* Dual-Month History Header */
+    .dual-month-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .month-title {
-      font-size: 1rem;
+    .dual-month-title {
+      font-size: 0.92rem;
       font-weight: 800;
       text-transform: capitalize;
       color: var(--text);
       margin: 0;
     }
 
-    .month-nav {
+    .dual-month-title.right {
+      text-align: right;
+    }
+
+    /* Dual-Month Matrix */
+    .dual-history-grid {
       display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-month-nav {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn-month-nav:active:not(:disabled) {
-      transform: scale(0.94);
-    }
-
-    .btn-month-nav:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    /* History Body: bal oldalon kompakt kockák, jobb oldalon jelmagyarázat + kiválasztott nap */
-    .history-body {
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .history-matrix {
-      display: flex;
-      gap: 6px;
       align-items: flex-start;
-      flex-shrink: 0;
+      gap: 6px;
     }
 
     .history-day-labels {
       display: grid;
-      grid-template-rows: repeat(7, 22px);
-      gap: 5px;
+      grid-template-rows: repeat(7, 20px);
+      gap: 4px;
       align-items: center;
       padding-right: 2px;
+      flex-shrink: 0;
     }
 
     .history-day-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
-      line-height: 22px;
-      width: 24px;
+      line-height: 20px;
+      width: 22px;
     }
 
-    .history-weeks {
+    .dual-months-columns {
+      flex: 1;
       display: flex;
-      gap: 5px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .month-block-weeks {
+      display: flex;
+      gap: 4px;
     }
 
     .history-week-col {
       display: grid;
-      grid-template-rows: repeat(7, 22px);
-      gap: 5px;
+      grid-template-rows: repeat(7, 20px);
+      gap: 4px;
     }
 
     .h-tile {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
       background: var(--empty-cell-bg);
       border: 1px solid var(--empty-cell-border);
       padding: 0;
@@ -532,7 +507,7 @@
     .h-tile.t-out-month {
       background: var(--out-month-bg);
       border: 1px dashed var(--out-month-border);
-      opacity: 0.65;
+      opacity: 0.6;
       cursor: default;
     }
 
@@ -551,30 +526,37 @@
       z-index: 1;
     }
 
-    .history-side {
-      flex: 1;
-      min-width: 0;
+    /* Bottom bar: jelmagyarázat + nyilak + kiválasztott nap */
+    .history-bottom {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
-      padding-left: 4px;
+    }
+
+    .history-bottom-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .history-legend {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 10px;
-      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
       color: var(--muted);
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-weight: 600;
-      white-space: nowrap;
     }
 
     .legend-swatch {
@@ -585,34 +567,47 @@
       flex-shrink: 0;
     }
 
-    .history-detail-box {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      min-height: 54px;
+    .month-nav {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .history-detail-box:empty {
-      display: none;
-    }
-
-    .history-detail-date {
-      font-size: 0.72rem;
+    .btn-month-nav {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 1rem;
       font-weight: 700;
-      color: var(--muted);
-      text-transform: capitalize;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .history-detail-status {
-      font-size: 0.86rem;
-      font-weight: 800;
+    .btn-month-nav:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .btn-month-nav:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .history-inspect-line {
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--text);
       text-transform: capitalize;
+    }
+
+    .history-inspect-line:empty {
+      display: none;
     }
 
     /* Split Progress Bars */
@@ -840,29 +835,35 @@
       <div class="week-grid" id="weekGrid"></div>
     </div>
 
-    <!-- 4. Hónapokra bontott History nézet -->
+    <!-- 4. Két hónapos History nézet -->
     <div class="card">
-      <div class="month-header">
-        <h2 class="month-title" id="historyMonthTitle">—</h2>
-        <div class="month-nav">
-          <button type="button" class="btn-month-nav" id="prevMonthBtn" aria-label="Előző hónap">‹</button>
-          <button type="button" class="btn-month-nav" id="nextMonthBtn" aria-label="Következő hónap">›</button>
+      <div class="dual-month-header">
+        <h2 class="dual-month-title" id="leftMonthTitle">—</h2>
+        <h2 class="dual-month-title right" id="rightMonthTitle">—</h2>
+      </div>
+
+      <div class="dual-history-grid">
+        <div class="history-day-labels" id="historyDayLabels"></div>
+        <div class="dual-months-columns">
+          <div class="month-block-weeks" id="leftMonthWeeks"></div>
+          <div class="month-block-weeks" id="rightMonthWeeks"></div>
         </div>
       </div>
-      <div class="history-body">
-        <div class="history-matrix">
-          <div class="history-day-labels" id="historyDayLabels"></div>
-          <div class="history-weeks" id="historyWeeks"></div>
-        </div>
-        <div class="history-side">
+
+      <div class="history-bottom">
+        <div class="history-bottom-top">
           <div class="history-legend">
             <span class="legend-item"><i class="legend-swatch" style="background:var(--push);"></i>Push</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--pull);"></i>Pull</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--leg);"></i>Leg</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--empty-cell-bg);border:1px solid var(--empty-cell-border);"></i>Rest</span>
           </div>
-          <div class="history-detail-box" id="historyDetailBox"></div>
+          <div class="month-nav">
+            <button type="button" class="btn-month-nav" id="prevPairBtn" aria-label="Korábbi hónapok">‹</button>
+            <button type="button" class="btn-month-nav" id="nextPairBtn" aria-label="Későbbi hónapok">›</button>
+          </div>
         </div>
+        <div class="history-inspect-line" id="historyInspectLine"></div>
       </div>
     </div>
 
@@ -926,7 +927,8 @@
 
     let latestPlainText = '';
     let availableMonths = [];
-    let selectedMonthIndex = 0;
+    // A jobb oldali (legfrissebb/aktívabb) hónap indexe a párban; a bal oldali ennek az eggyel előbbi hónapja
+    let rightMonthIndex = 0;
 
     // Eszköz megjelenésének (dark / light) lekérése és szinkronizálása
     const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -967,6 +969,11 @@
     function formatMonthLabel(year, month, currentYear) {
       const monthName = FULL_MONTHS_HU[month];
       return year === currentYear ? monthName : `${year}. ${monthName}`;
+    }
+
+    function getPrevMonthObj(year, month) {
+      if (month === 0) return { year: year - 1, month: 11 };
+      return { year, month: month - 1 };
     }
 
     function formatTodayNoteLine(workoutType, dateObj = new Date()) {
@@ -1054,6 +1061,11 @@
         minYear = firstDate.getFullYear();
         minMonth = firstDate.getMonth();
       }
+
+      // Biztosítjuk, hogy legalább 2 hónap legyen a listában
+      const prevOfMin = getPrevMonthObj(minYear, minMonth);
+      minYear = prevOfMin.year;
+      minMonth = prevOfMin.month;
 
       const maxYear = today.getFullYear();
       const maxMonth = today.getMonth();
@@ -1312,102 +1324,111 @@
       const updatedRaw = appendWorkoutToRaw(rawInput.value, workoutType);
       rawInput.value = updatedRaw;
       localStorage.setItem('gym_data', updatedRaw);
-      render(updatedRaw, { resetToCurrentMonth: true });
+      render(updatedRaw, { resetToCurrentPair: true });
 
       const shortcutName = `Gym - ${workoutType} day`;
       window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
     }
 
-    function renderMonthHistory(data) {
-      const titleEl = document.getElementById('historyMonthTitle');
-      const prevBtn = document.getElementById('prevMonthBtn');
-      const nextBtn = document.getElementById('nextMonthBtn');
-      const dayLabelsEl = document.getElementById('historyDayLabels');
-      const weeksEl = document.getElementById('historyWeeks');
-      const detailBox = document.getElementById('historyDetailBox');
+    function buildMonthWeeksHtml(monthObj, byDate, today) {
+      const monthWeeks = buildMonthWeeks(monthObj.year, monthObj.month, byDate, today);
 
-      detailBox.innerHTML = '';
-
-      if (!availableMonths.length) {
-        titleEl.textContent = '—';
-        prevBtn.disabled = true;
-        nextBtn.disabled = true;
-        weeksEl.innerHTML = '';
-        return;
-      }
-
-      if (selectedMonthIndex < 0) selectedMonthIndex = 0;
-      if (selectedMonthIndex >= availableMonths.length) selectedMonthIndex = availableMonths.length - 1;
-
-      const activeMonth = availableMonths[selectedMonthIndex];
-      titleEl.textContent = formatMonthLabel(activeMonth.year, activeMonth.month, data.today.getFullYear());
-      prevBtn.disabled = selectedMonthIndex <= 0;
-      nextBtn.disabled = selectedMonthIndex >= availableMonths.length - 1;
-
-      dayLabelsEl.innerHTML = DAY_NAMES.map(name =>
-        `<span class="history-day-label">${name}</span>`
-      ).join('');
-
-      const monthWeeks = buildMonthWeeks(activeMonth.year, activeMonth.month, data.byDate, data.today);
-
-      weeksEl.innerHTML = monthWeeks.map(week => {
+      return monthWeeks.map(week => {
         const tilesHtml = week.days.map(d => {
           const classes = ['h-tile'];
-          let dateStr = '';
-          let statusStr = '';
+          let infoText = '';
           let interactive = true;
 
           if (!d.inTargetMonth) {
             classes.push('t-out-month');
             interactive = false;
           } else {
-            dateStr = d.date.toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'short' });
+            const dStr = d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short' });
             if (d.type) {
               classes.push(`t-${d.type}`);
               if (d.isToday) classes.push('t-today-trained');
-              statusStr = d.isToday ? `${d.type} day (ma)` : `${d.type} day`;
+              infoText = `${dStr} • ${d.type} day`;
             } else if (d.isToday) {
               classes.push('t-today-empty');
-              statusStr = 'Mai nap • még nincs edzés';
+              infoText = `${dStr} • ma`;
             } else if (d.isFuture) {
               classes.push('t-future');
-              statusStr = 'Hátralévő nap';
+              infoText = `${dStr} • hátralévő nap`;
             } else {
-              statusStr = 'Rest day';
+              infoText = `${dStr} • rest day`;
             }
           }
 
-          return `<button type="button" class="${classes.join(' ')}" data-date="${dateStr}" data-status="${statusStr}" data-interactive="${interactive}" aria-label="${dateStr ? `${dateStr} - ${statusStr}` : 'Másik hónap napja'}"></button>`;
+          return `<button type="button" class="${classes.join(' ')}" data-info="${infoText}" data-interactive="${interactive}" aria-label="${infoText || 'Másik hónap napja'}"></button>`;
         }).join('');
 
         return `<div class="history-week-col">${tilesHtml}</div>`;
       }).join('');
+    }
 
-      weeksEl.querySelectorAll('.h-tile[data-interactive="true"]').forEach(tile => {
+    function renderDualMonthHistory(data) {
+      const leftTitleEl = document.getElementById('leftMonthTitle');
+      const rightTitleEl = document.getElementById('rightMonthTitle');
+      const dayLabelsEl = document.getElementById('historyDayLabels');
+      const leftWeeksEl = document.getElementById('leftMonthWeeks');
+      const rightWeeksEl = document.getElementById('rightMonthWeeks');
+      const prevBtn = document.getElementById('prevPairBtn');
+      const nextBtn = document.getElementById('nextPairBtn');
+      const inspectEl = document.getElementById('historyInspectLine');
+
+      inspectEl.textContent = '';
+
+      if (availableMonths.length < 2) {
+        leftTitleEl.textContent = '—';
+        rightTitleEl.textContent = '—';
+        leftWeeksEl.innerHTML = '';
+        rightWeeksEl.innerHTML = '';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      if (rightMonthIndex < 1) rightMonthIndex = 1;
+      if (rightMonthIndex >= availableMonths.length) rightMonthIndex = availableMonths.length - 1;
+
+      const leftMonth = availableMonths[rightMonthIndex - 1];
+      const rightMonth = availableMonths[rightMonthIndex];
+      const currentYear = data.today.getFullYear();
+
+      leftTitleEl.textContent = formatMonthLabel(leftMonth.year, leftMonth.month, currentYear);
+      rightTitleEl.textContent = formatMonthLabel(rightMonth.year, rightMonth.month, currentYear);
+
+      prevBtn.disabled = rightMonthIndex <= 1;
+      nextBtn.disabled = rightMonthIndex >= availableMonths.length - 1;
+
+      dayLabelsEl.innerHTML = DAY_NAMES.map(name =>
+        `<span class="history-day-label">${name}</span>`
+      ).join('');
+
+      leftWeeksEl.innerHTML = buildMonthWeeksHtml(leftMonth, data.byDate, data.today);
+      rightWeeksEl.innerHTML = buildMonthWeeksHtml(rightMonth, data.byDate, data.today);
+
+      const allTiles = document.querySelectorAll('#leftMonthWeeks .h-tile[data-interactive="true"], #rightMonthWeeks .h-tile[data-interactive="true"]');
+      allTiles.forEach(tile => {
         tile.addEventListener('click', () => {
-          weeksEl.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
+          document.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
           tile.classList.add('selected');
-          const dLabel = tile.getAttribute('data-date') || '';
-          const sLabel = tile.getAttribute('data-status') || '';
-          detailBox.innerHTML = `
-            <span class="history-detail-date">${dLabel}</span>
-            <span class="history-detail-status">${sLabel}</span>
-          `;
+          inspectEl.textContent = tile.getAttribute('data-info') || '';
         });
       });
     }
 
     function render(rawText, options = {}) {
-      const prevSelectedKey = availableMonths[selectedMonthIndex]?.key;
+      const prevRightKey = availableMonths[rightMonthIndex]?.key;
       const data = analyze(rawText);
       latestPlainText = data.plainText;
 
       availableMonths = data.months;
-      if (options.resetToCurrentMonth || !prevSelectedKey) {
-        selectedMonthIndex = Math.max(0, availableMonths.length - 1);
+      if (options.resetToCurrentPair || !prevRightKey) {
+        rightMonthIndex = Math.max(1, availableMonths.length - 1);
       } else {
-        const foundIdx = availableMonths.findIndex(m => m.key === prevSelectedKey);
-        selectedMonthIndex = foundIdx >= 0 ? foundIdx : Math.max(0, availableMonths.length - 1);
+        const foundIdx = availableMonths.findIndex(m => m.key === prevRightKey);
+        rightMonthIndex = foundIdx >= 1 ? foundIdx : Math.max(1, availableMonths.length - 1);
       }
 
       document.getElementById('todayLabel').textContent = data.today.toLocaleDateString('hu-HU', {
@@ -1515,20 +1536,20 @@
         `;
       }).join('');
 
-      renderMonthHistory(data);
+      renderDualMonthHistory(data);
     }
 
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      if (selectedMonthIndex > 0) {
-        selectedMonthIndex -= 1;
-        renderMonthHistory(analyze(document.getElementById('rawInput').value));
+    document.getElementById('prevPairBtn').addEventListener('click', () => {
+      if (rightMonthIndex > 1) {
+        rightMonthIndex -= 1;
+        renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
       }
     });
 
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      if (selectedMonthIndex < availableMonths.length - 1) {
-        selectedMonthIndex += 1;
-        renderMonthHistory(analyze(document.getElementById('rawInput').value));
+    document.getElementById('nextPairBtn').addEventListener('click', () => {
+      if (rightMonthIndex < availableMonths.length - 1) {
+        rightMonthIndex += 1;
+        renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
       }
     });
 
@@ -1543,7 +1564,7 @@
 
     const rawInput = document.getElementById('rawInput');
     rawInput.value = initialData;
-    render(initialData, { resetToCurrentMonth: true });
+    render(initialData, { resetToCurrentPair: true });
 
     document.getElementById('recalcBtn').addEventListener('click', () => {
       const val = rawInput.value.trim();

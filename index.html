@@ -44,6 +44,8 @@
       --leg: linear-gradient(135deg, #0d9488 0%, #059669 100%);
       --leg-solid: #059669;
       --leg-glow: rgba(5, 150, 105, 0.25);
+      --multi: #ef4444;
+      --multi-glow: rgba(239, 68, 68, 0.26);
       --done: #0284c7;
       --done-glow: rgba(2, 132, 199, 0.22);
       --rest-accent: #0d9488;
@@ -85,6 +87,8 @@
         --leg: linear-gradient(135deg, #14b8a6 0%, #10b981 100%);
         --leg-solid: #10b981;
         --leg-glow: rgba(16, 185, 129, 0.28);
+        --multi: #f87171;
+        --multi-glow: rgba(248, 113, 113, 0.3);
         --done: #38bdf8;
         --done-glow: rgba(56, 189, 248, 0.24);
         --rest-accent: #14b8a6;
@@ -225,7 +229,6 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       margin: 2px 0 0;
-      text-transform: capitalize;
     }
 
     .hero-sub {
@@ -358,12 +361,16 @@
     }
 
     .day-type-tag {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       height: 12px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     /* Day states */
@@ -371,18 +378,20 @@
       background: var(--surface-elevated);
       border-color: var(--border);
     }
-    .day-cell.trained.type-push .day-dot { background: var(--push); color: #fff; }
-    .day-cell.trained.type-pull .day-dot { background: var(--pull); color: #fff; }
-    .day-cell.trained.type-leg  .day-dot { background: var(--leg);  color: #fff; }
+    .day-cell.trained.type-push  .day-dot { background: var(--push); color: #fff; }
+    .day-cell.trained.type-pull  .day-dot { background: var(--pull); color: #fff; }
+    .day-cell.trained.type-leg   .day-dot { background: var(--leg);  color: #fff; }
+    .day-cell.trained.type-multi .day-dot { background: var(--multi); color: #fff; }
 
     .day-cell.trained-today {
       background: var(--surface-elevated);
       border: 1.5px solid var(--done);
       box-shadow: 0 0 16px var(--done-glow);
     }
-    .day-cell.trained-today.type-push .day-dot { background: var(--push); color: #fff; }
-    .day-cell.trained-today.type-pull .day-dot { background: var(--pull); color: #fff; }
-    .day-cell.trained-today.type-leg  .day-dot { background: var(--leg);  color: #fff; }
+    .day-cell.trained-today.type-push  .day-dot { background: var(--push); color: #fff; }
+    .day-cell.trained-today.type-pull  .day-dot { background: var(--pull); color: #fff; }
+    .day-cell.trained-today.type-leg   .day-dot { background: var(--leg);  color: #fff; }
+    .day-cell.trained-today.type-multi .day-dot { background: var(--multi); color: #fff; }
     .day-cell.trained-today .day-name {
       color: var(--done);
     }
@@ -562,6 +571,12 @@
     .h-tile.t-leg {
       background: var(--leg);
       border-color: transparent;
+    }
+
+    .h-tile.t-multi {
+      background: var(--multi);
+      border-color: transparent;
+      box-shadow: 0 0 8px var(--multi-glow);
     }
 
     .h-tile.t-future {
@@ -754,7 +769,6 @@
       border-radius: 999px;
       font-weight: 700;
       font-size: 0.8rem;
-      text-transform: capitalize;
     }
 
     /* Utility Buttons & Raw Data Drawer */
@@ -921,6 +935,7 @@
             <span class="legend-item"><i class="legend-swatch" style="background:var(--push);"></i>Push</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--pull);"></i>Pull</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--leg);"></i>Leg</span>
+            <span class="legend-item"><i class="legend-swatch" style="background:var(--multi);"></i>Több</span>
             <span class="legend-item"><i class="legend-swatch" style="background:var(--empty-cell-bg);border:1px solid var(--empty-cell-border);"></i>Rest</span>
           </div>
           <div class="month-nav">
@@ -1043,6 +1058,21 @@
       return `${monthLabel} ${dayNum}., ${fullDay}`;
     }
 
+    // Pl. ['push', 'leg'] -> "push és leg day", ['pull'] -> "pull day"
+    function formatWorkoutsPhrase(types) {
+      if (!types || types.length === 0) return '';
+      if (types.length === 1) return `${types[0]} day`;
+      const allButLast = types.slice(0, -1).join(', ');
+      const last = types[types.length - 1];
+      return `${allButLast} és ${last} day`;
+    }
+
+    function getDayVisualKind(types) {
+      if (!types || types.length === 0) return null;
+      if (types.length > 1) return 'multi';
+      return types[0];
+    }
+
     function getPrevMonthObj(year, month) {
       if (month === 0) return { year: year - 1, month: 11 };
       return { year, month: month - 1 };
@@ -1059,23 +1089,7 @@
       const todayLine = formatTodayNoteLine(workoutType, new Date());
       const trimmed = (rawText || '').trim();
       const lines = trimmed ? trimmed.split(/\r?\n/) : [];
-      const todayKey = dateKey(new Date());
-
-      let replaced = false;
-      const updatedLines = lines.map((line) => {
-        const parsed = parseLine(line);
-        if (parsed && parsed.key === todayKey) {
-          replaced = true;
-          return todayLine;
-        }
-        return line;
-      });
-
-      if (!replaced) {
-        updatedLines.push(todayLine);
-      }
-
-      return updatedLines.join('\n');
+      return [...lines, todayLine].join('\n');
     }
 
     function getMondayOfWeek(d) {
@@ -1179,7 +1193,7 @@
           dayDate.setDate(weekMonday.getDate() + dIdx);
           const k = dateKey(dayDate);
           const inTargetMonth = dayDate.getMonth() === month && dayDate.getFullYear() === year;
-          const trainedType = byDate.get(k) || null;
+          const trainedTypes = byDate.get(k) || [];
           const isToday = k === todayKey;
           const isFuture = dayDate > today;
 
@@ -1189,7 +1203,7 @@
             inTargetMonth,
             dayIdx: dIdx,
             dayLabel: DAY_NAMES[dIdx],
-            type: trainedType,
+            types: trainedTypes,
             isToday,
             isFuture
           });
@@ -1215,7 +1229,10 @@
       const allEntries = parseEntries(rawText);
       const byDate = new Map();
       for (const e of allEntries) {
-        byDate.set(e.key, e.type);
+        if (!byDate.has(e.key)) {
+          byDate.set(e.key, []);
+        }
+        byDate.get(e.key).push(e.type);
       }
 
       const weekEntries = allEntries.filter(e => e.date >= monday && e.date <= sunday);
@@ -1242,42 +1259,54 @@
         const d = new Date(monday);
         d.setDate(monday.getDate() + i);
         const k = dateKey(d);
-        const trainedType = byDate.get(k) || null;
+        const trainedTypes = byDate.get(k) || [];
+        const hasWorkout = trainedTypes.length > 0;
+        const kind = getDayVisualKind(trainedTypes);
+        const phrase = formatWorkoutsPhrase(trainedTypes);
         const dStr = formatFullDayDate(d, i);
         let state = 'future';
         let symbol = '❔';
         let infoText = `${dStr} • Hátralévő nap`;
 
         if (k === todayKey) {
-          state = trainedType ? 'trained-today' : 'today';
-          symbol = trainedType ? '🔷' : '◻️';
-          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • Ma`;
+          state = hasWorkout ? 'trained-today' : 'today';
+          symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🔷') : '◻️';
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Ma`;
         } else if (d < today) {
-          state = trainedType ? 'trained' : 'rest';
-          symbol = trainedType ? '🟦' : '__';
-          infoText = trainedType ? `${dStr} • ${trainedType} day` : `${dStr} • Rest day`;
+          state = hasWorkout ? 'trained' : 'rest';
+          symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🟦') : '__';
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Rest day`;
         }
+
+        const shortTag = trainedTypes.length > 1
+          ? trainedTypes.map(t => t[0].toUpperCase() + t.slice(1, 2)).join('+')
+          : (trainedTypes[0] || '');
 
         symbols.push(symbol);
         days.push({
           label: DAY_NAMES[i],
           dayNum: d.getDate(),
           state,
-          type: trainedType,
+          types: trainedTypes,
+          kind,
+          shortTag,
           infoText
         });
       }
 
       // Napi ajánlás
-      const todayType = byDate.get(todayKey) || null;
+      const todayTypes = byDate.get(todayKey) || [];
+      const todayType = todayTypes.length > 0 ? todayTypes[todayTypes.length - 1] : null;
       let recommendation = null;
       let reason = '';
 
       if (!todayType) {
         const y1 = new Date(today); y1.setDate(today.getDate() - 1);
         const y2 = new Date(today); y2.setDate(today.getDate() - 2);
-        const y1Type = byDate.get(dateKey(y1)) || null;
-        const y2Type = byDate.get(dateKey(y2)) || null;
+        const y1Types = byDate.get(dateKey(y1)) || [];
+        const y2Types = byDate.get(dateKey(y2)) || [];
+        const y1Type = y1Types.length > 0 ? y1Types[y1Types.length - 1] : null;
+        const y2Type = y2Types.length > 0 ? y2Types[y2Types.length - 1] : null;
 
         const totalDone = Math.min(pushCount, 2) + Math.min(pullCount, 2) + Math.min(legCount, 1);
 
@@ -1350,6 +1379,7 @@
         lastWorkoutText,
         days,
         months,
+        todayTypes,
         todayType,
         recommendation,
         reason,
@@ -1423,10 +1453,11 @@
             interactive = false;
           } else {
             const dStr = formatFullDayDate(d.date, d.dayIdx);
-            if (d.type) {
-              classes.push(`t-${d.type}`);
+            const kind = getDayVisualKind(d.types);
+            if (kind) {
+              classes.push(`t-${kind}`);
               if (d.isToday) classes.push('t-today-trained');
-              infoText = `${dStr} • ${d.type} day`;
+              infoText = `${dStr} • ${formatWorkoutsPhrase(d.types)}`;
             } else if (d.isToday) {
               classes.push('t-today-empty');
               infoText = `${dStr} • Ma`;
@@ -1546,14 +1577,17 @@
       altOptionsWrap.style.display = 'none';
       altOptionsGrid.innerHTML = '';
 
-      if (data.todayType) {
-        heroCard.style.setProperty('--hero-accent', 'var(--done)');
-        heroCard.style.setProperty('--hero-bg-btn', 'var(--done)');
-        heroCard.style.setProperty('--hero-glow', 'var(--done-glow)');
-        heroIcon.textContent = '✅';
+      if (data.todayTypes.length > 0) {
+        const isMulti = data.todayTypes.length > 1;
+        heroCard.style.setProperty('--hero-accent', isMulti ? 'var(--multi)' : 'var(--done)');
+        heroCard.style.setProperty('--hero-bg-btn', isMulti ? 'var(--multi)' : 'var(--done)');
+        heroCard.style.setProperty('--hero-glow', isMulti ? 'var(--multi-glow)' : 'var(--done-glow)');
+        heroIcon.textContent = isMulti ? '🔥' : '✅';
         heroTag.textContent = 'MAI EDZÉS PIPÁLVA';
-        heroTitle.textContent = `${data.todayType} day kész`;
-        heroSub.textContent = 'A mai napra már rögzítetted az edzést.';
+        heroTitle.textContent = `${formatWorkoutsPhrase(data.todayTypes)} kész`;
+        heroSub.textContent = isMulti
+          ? 'Ma már több edzést is rögzítettél.'
+          : 'A mai napra már rögzítetted az edzést.';
         acceptBtn.style.display = 'none';
       } else if (data.recommendation === 'rest') {
         heroCard.style.setProperty('--hero-accent', 'var(--rest-accent)');
@@ -1615,16 +1649,17 @@
 
       weekGrid.innerHTML = data.days.map(d => {
         let icon = d.dayNum;
-        if (d.state === 'trained' || d.state === 'trained-today') icon = '✓';
+        if (d.types.length > 1) icon = d.types.length;
+        else if (d.state === 'trained' || d.state === 'trained-today') icon = '✓';
         else if (d.state === 'rest') icon = '—';
 
-        const typeCls = d.type ? `type-${d.type}` : '';
+        const typeCls = d.kind ? `type-${d.kind}` : '';
 
         return `
           <button type="button" class="day-cell ${d.state} ${typeCls}" data-info="${d.infoText}" aria-label="${d.infoText}">
             <span class="day-name">${d.label}</span>
             <div class="day-dot">${icon}</div>
-            <span class="day-type-tag">${d.type ? d.type : ''}</span>
+            <span class="day-type-tag">${d.shortTag}</span>
           </button>
         `;
       }).join('');

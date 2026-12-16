@@ -28,8 +28,12 @@
       --today-border: #0f172a;
       --today-dot-border: rgba(15, 23, 42, 0.5);
       --rest-dot-bg: rgba(15, 23, 42, 0.05);
-      --empty-cell-bg: rgba(15, 23, 42, 0.045);
-      --empty-cell-border: rgba(15, 23, 42, 0.08);
+      --empty-cell-bg: rgba(15, 23, 42, 0.055);
+      --empty-cell-border: rgba(15, 23, 42, 0.12);
+      --future-cell-bg: rgba(15, 23, 42, 0.025);
+      --future-cell-border: rgba(15, 23, 42, 0.16);
+      --out-month-bg: rgba(15, 23, 42, 0.02);
+      --out-month-border: rgba(15, 23, 42, 0.09);
       --glow-1: rgba(37, 99, 235, 0.12);
       --glow-2: rgba(5, 150, 105, 0.1);
 
@@ -64,8 +68,12 @@
         --today-border: #ffffff;
         --today-dot-border: rgba(255, 255, 255, 0.55);
         --rest-dot-bg: rgba(255, 255, 255, 0.04);
-        --empty-cell-bg: rgba(255, 255, 255, 0.045);
-        --empty-cell-border: rgba(255, 255, 255, 0.07);
+        --empty-cell-bg: rgba(255, 255, 255, 0.055);
+        --empty-cell-border: rgba(255, 255, 255, 0.12);
+        --future-cell-bg: rgba(255, 255, 255, 0.025);
+        --future-cell-border: rgba(255, 255, 255, 0.18);
+        --out-month-bg: rgba(255, 255, 255, 0.02);
+        --out-month-border: rgba(255, 255, 255, 0.1);
         --glow-1: rgba(59, 130, 246, 0.14);
         --glow-2: rgba(16, 185, 129, 0.12);
 
@@ -405,7 +413,7 @@
     }
 
     .month-title {
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 800;
       text-transform: capitalize;
       color: var(--text);
@@ -443,56 +451,52 @@
       cursor: default;
     }
 
-    /* History Matrix (7 sor x N hét oszlop) */
-    .history-scroll {
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-
+    /* History Matrix (teljes szélességű, H–V sorok, hetek oszlopokban) */
     .history-matrix {
       display: flex;
       gap: 8px;
-      align-items: flex-start;
-      min-width: max-content;
+      align-items: stretch;
+      width: 100%;
     }
 
     .history-day-labels {
       display: grid;
-      grid-template-rows: repeat(7, 22px);
-      gap: 5px;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 6px;
       align-items: center;
-      padding-right: 4px;
-      position: sticky;
-      left: 0;
-      background: var(--surface);
-      z-index: 2;
+      flex-shrink: 0;
+      padding-right: 2px;
     }
 
     .history-day-label {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
-      line-height: 22px;
-      width: 28px;
+      width: 26px;
+      display: flex;
+      align-items: center;
     }
 
     .history-weeks {
-      display: flex;
-      gap: 5px;
+      flex: 1;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 6px;
+      min-width: 0;
     }
 
     .history-week-col {
       display: grid;
-      grid-template-rows: repeat(7, 22px);
-      gap: 5px;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 6px;
+      min-width: 0;
     }
 
     .h-tile {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
       background: var(--empty-cell-bg);
       border: 1px solid var(--empty-cell-border);
       padding: 0;
@@ -501,7 +505,7 @@
     }
 
     .h-tile:active {
-      transform: scale(0.9);
+      transform: scale(0.92);
     }
 
     .h-tile.t-push {
@@ -519,8 +523,21 @@
       border-color: transparent;
     }
 
+    .h-tile.t-future {
+      background: var(--future-cell-bg);
+      border: 1.5px solid var(--future-cell-border);
+      cursor: pointer;
+    }
+
+    .h-tile.t-out-month {
+      background: var(--out-month-bg);
+      border: 1px dashed var(--out-month-border);
+      opacity: 0.65;
+      cursor: default;
+    }
+
     .h-tile.t-today-empty {
-      background: transparent;
+      background: var(--future-cell-bg);
       border: 2px solid var(--today-border);
     }
 
@@ -528,15 +545,8 @@
       box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 1.5px var(--done);
     }
 
-    .h-tile.t-future {
-      background: transparent;
-      border: 1px dashed var(--border);
-      opacity: 0.35;
-      cursor: default;
-    }
-
     .h-tile.selected {
-      transform: scale(1.12);
+      transform: scale(1.08);
       box-shadow: 0 0 0 2px var(--text);
       z-index: 1;
     }
@@ -815,11 +825,9 @@
           <button type="button" class="btn-month-nav" id="nextMonthBtn" aria-label="Következő hónap">›</button>
         </div>
       </div>
-      <div class="history-scroll" id="historyScroll">
-        <div class="history-matrix">
-          <div class="history-day-labels" id="historyDayLabels"></div>
-          <div class="history-weeks" id="historyWeeks"></div>
-        </div>
+      <div class="history-matrix">
+        <div class="history-day-labels" id="historyDayLabels"></div>
+        <div class="history-weeks" id="historyWeeks"></div>
       </div>
       <div class="history-footer">
         <div class="history-legend">
@@ -930,8 +938,9 @@
       return `${year}-${String(month + 1).padStart(2, '0')}`;
     }
 
-    function formatMonthLabel(year, month) {
-      return `${year}. ${FULL_MONTHS_HU[month]}`;
+    function formatMonthLabel(year, month, currentYear) {
+      const monthName = FULL_MONTHS_HU[month];
+      return year === currentYear ? monthName : `${year}. ${monthName}`;
     }
 
     function formatTodayNoteLine(workoutType, dateObj = new Date()) {
@@ -1290,7 +1299,6 @@
       const dayLabelsEl = document.getElementById('historyDayLabels');
       const weeksEl = document.getElementById('historyWeeks');
       const inspectEl = document.getElementById('historyInspect');
-      const scrollEl = document.getElementById('historyScroll');
 
       inspectEl.textContent = '';
 
@@ -1306,7 +1314,7 @@
       if (selectedMonthIndex >= availableMonths.length) selectedMonthIndex = availableMonths.length - 1;
 
       const activeMonth = availableMonths[selectedMonthIndex];
-      titleEl.textContent = formatMonthLabel(activeMonth.year, activeMonth.month);
+      titleEl.textContent = formatMonthLabel(activeMonth.year, activeMonth.month, data.today.getFullYear());
       prevBtn.disabled = selectedMonthIndex <= 0;
       nextBtn.disabled = selectedMonthIndex >= availableMonths.length - 1;
 
@@ -1320,13 +1328,12 @@
         const tilesHtml = week.days.map(d => {
           const classes = ['h-tile'];
           let label = '';
+          let interactive = true;
 
           if (!d.inTargetMonth) {
-            classes.push('t-future');
+            classes.push('t-out-month');
             label = '';
-          } else if (d.isFuture) {
-            classes.push('t-future');
-            label = `${d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })} • jövő`;
+            interactive = false;
           } else if (d.type) {
             classes.push(`t-${d.type}`);
             if (d.isToday) classes.push('t-today-trained');
@@ -1334,26 +1341,25 @@
           } else if (d.isToday) {
             classes.push('t-today-empty');
             label = `${d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })} • ma`;
+          } else if (d.isFuture) {
+            classes.push('t-future');
+            label = `${d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })} • hátralévő nap`;
           } else {
             label = `${d.date.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })} • rest day`;
           }
 
-          return `<button type="button" class="${classes.join(' ')}" data-info="${label}" aria-label="${label || 'Másik hónap napja'}"></button>`;
+          return `<button type="button" class="${classes.join(' ')}" data-info="${label}" data-interactive="${interactive}" aria-label="${label || 'Másik hónap napja'}"></button>`;
         }).join('');
 
         return `<div class="history-week-col">${tilesHtml}</div>`;
       }).join('');
 
-      weeksEl.querySelectorAll('.h-tile:not(.t-future)').forEach(tile => {
+      weeksEl.querySelectorAll('.h-tile[data-interactive="true"]').forEach(tile => {
         tile.addEventListener('click', () => {
           weeksEl.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
           tile.classList.add('selected');
           inspectEl.textContent = tile.getAttribute('data-info') || '';
         });
-      });
-
-      requestAnimationFrame(() => {
-        scrollEl.scrollLeft = 0;
       });
     }
 

@@ -1444,40 +1444,49 @@
       return formatColoredTypeList(matchedTypes);
     }
 
-    function buildYearMonthExtremes(yearEntries) {
-      const monthCounts = [];
+    function buildYearMonthExtremes(yearEntries, year, today) {
+      const activeCandidates = [];
+      const passiveCandidates = [];
+      const isCurrentYear = year === today.getFullYear();
+      const currentMonth = today.getMonth();
 
       for (let m = 0; m < 12; m++) {
         const count = yearEntries.filter(e => e.date.getMonth() === m).length;
         if (count > 0) {
-          monthCounts.push({
+          activeCandidates.push({
             month: m,
             name: capitalizeFirst(FULL_MONTHS_HU[m]),
             count
           });
+          if (!isCurrentYear || m !== currentMonth) {
+            passiveCandidates.push({
+              month: m,
+              name: capitalizeFirst(FULL_MONTHS_HU[m]),
+              count
+            });
+          }
         }
       }
 
-      if (monthCounts.length === 0) {
-        return {
-          mostActiveMonth: '—',
-          mostPassiveMonth: '—'
-        };
-      }
+      const mostActiveMonth = activeCandidates.length > 0
+        ? formatPlainList(
+            activeCandidates
+              .filter(m => m.count === Math.max(...activeCandidates.map(x => x.count)))
+              .map(m => `${m.name} (${m.count})`)
+          )
+        : '—';
 
-      const maxCount = Math.max(...monthCounts.map(m => m.count));
-      const minCount = Math.min(...monthCounts.map(m => m.count));
-
-      const activeList = monthCounts
-        .filter(m => m.count === maxCount)
-        .map(m => `${m.name} (${m.count})`);
-      const passiveList = monthCounts
-        .filter(m => m.count === minCount)
-        .map(m => `${m.name} (${m.count})`);
+      const mostPassiveMonth = passiveCandidates.length > 0
+        ? formatPlainList(
+            passiveCandidates
+              .filter(m => m.count === Math.min(...passiveCandidates.map(x => x.count)))
+              .map(m => `${m.name} (${m.count})`)
+          )
+        : '—';
 
       return {
-        mostActiveMonth: formatPlainList(activeList),
-        mostPassiveMonth: formatPlainList(passiveList)
+        mostActiveMonth,
+        mostPassiveMonth
       };
     }
 
@@ -1500,15 +1509,15 @@
       return formatPlainList(winners);
     }
 
-    function formatComparisonHtml(currentCount, prevCount, periodSuffix) {
+    function formatComparisonNumberHtml(currentCount, prevCount) {
       const diff = currentCount - prevCount;
       if (diff > 0) {
-        return `<span class="delta-pos">+${diff}</span> az előző ${periodSuffix} képest`;
+        return `<span class="delta-pos">+${diff}</span>`;
       }
       if (diff < 0) {
-        return `<span class="delta-neg">${diff}</span> az előző ${periodSuffix} képest`;
+        return `<span class="delta-neg">${diff}</span>`;
       }
-      return `<span class="delta-zero">0</span> az előző ${periodSuffix} képest`;
+      return `<span class="delta-zero">0</span>`;
     }
 
     function formatLastByTypeHtml(allEntries, today) {
@@ -1537,7 +1546,7 @@
 
       let filtered = [];
       let prevFiltered = [];
-      let comparisonHtml = '';
+      let showComparison = true;
       let mostActiveDay = null;
 
       if (period === 'week') {
@@ -1547,19 +1556,21 @@
         const prevSunday = new Date(sunday);
         prevSunday.setDate(sunday.getDate() - 7);
         prevFiltered = allEntries.filter(e => e.date >= prevMonday && e.date <= prevSunday);
-        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'héthez');
       } else if (period === 'month') {
         filtered = allEntries.filter(e => e.date.getFullYear() === year && e.date.getMonth() === month);
         const prevM = getPrevMonthObj(year, month);
         prevFiltered = allEntries.filter(e => e.date.getFullYear() === prevM.year && e.date.getMonth() === prevM.month);
-        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'hónaphoz');
         mostActiveDay = getMostActiveWeekday(filtered);
       } else {
         filtered = allEntries.filter(e => e.date.getFullYear() === year);
         prevFiltered = allEntries.filter(e => e.date.getFullYear() === year - 1);
-        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'évhez');
+        showComparison = prevFiltered.length > 0;
         mostActiveDay = getMostActiveWeekday(filtered);
       }
+
+      const comparisonHtml = showComparison
+        ? formatComparisonNumberHtml(filtered.length, prevFiltered.length)
+        : null;
 
       const push = filtered.filter(e => e.type === 'push').length;
       const pull = filtered.filter(e => e.type === 'pull').length;
@@ -1571,7 +1582,7 @@
       const rarestTypeHtml = getExtremeTypesHtml(countsByType, 'least');
 
       const yearExtremes = period === 'year'
-        ? buildYearMonthExtremes(filtered)
+        ? buildYearMonthExtremes(filtered, year, today)
         : { mostActiveMonth: null, mostPassiveMonth: null };
 
       return {
@@ -1775,10 +1786,18 @@
           <span class="stats-text-label">Edzések száma:</span>
           <span class="stats-text-val">${st.totalWorkouts}</span>
         </div>
-        <div class="stats-text-row">
-          <span class="stats-text-label">Előző időszakhoz képest:</span>
-          <span class="stats-text-val">${st.comparisonHtml}</span>
-        </div>
+      `;
+
+      if (st.comparisonHtml) {
+        rowsHtml += `
+          <div class="stats-text-row">
+            <span class="stats-text-label">Előző időszakhoz képest:</span>
+            <span class="stats-text-val">${st.comparisonHtml}</span>
+          </div>
+        `;
+      }
+
+      rowsHtml += `
         <div class="stats-text-row">
           <span class="stats-text-label">Leggyakoribb edzéstípus:</span>
           <span class="stats-text-val">${st.mostFrequentTypeHtml}</span>

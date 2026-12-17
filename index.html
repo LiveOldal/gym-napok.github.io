@@ -811,6 +811,11 @@
       font-weight: 700;
     }
 
+    .delta-unit {
+      color: var(--text);
+      font-weight: 700;
+    }
+
     .stats-breakdown {
       display: flex;
       flex-direction: column;
@@ -1515,12 +1520,12 @@
     function formatComparisonNumberHtml(currentCount, prevCount) {
       const diff = currentCount - prevCount;
       if (diff > 0) {
-        return `<span class="delta-pos">+${diff} nap</span>`;
+        return `<span class="delta-pos">+${diff}</span> <span class="delta-unit">nap</span>`;
       }
       if (diff < 0) {
-        return `<span class="delta-neg">${diff} nap</span>`;
+        return `<span class="delta-neg">${diff}</span> <span class="delta-unit">nap</span>`;
       }
-      return `<span class="delta-zero">0 nap</span>`;
+      return `<span class="delta-zero">0</span> <span class="delta-unit">nap</span>`;
     }
 
     function formatLastByTypeHtml(allEntries, today) {
@@ -1806,7 +1811,7 @@
           <span class="stats-text-val">${st.mostFrequentTypeHtml}</span>
         </div>
         <div class="stats-text-row">
-          <span class="stats-text-label">Legritkabb edzéstípus:</span>
+          <span class="stats-text-label">Legritkább edzéstípus:</span>
           <span class="stats-text-val">${st.rarestTypeHtml}</span>
         </div>
       `;

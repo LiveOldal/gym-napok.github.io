@@ -734,17 +734,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
-    .stats-period-caption {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
     .stats-kpis {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -759,18 +748,24 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
+    }
+
+    .stat-box.span-2 {
+      grid-column: span 2;
     }
 
     .stat-value {
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
+      line-height: 1.25;
+      text-transform: capitalize;
     }
 
     .stat-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
@@ -1081,16 +1076,15 @@
     <div class="card">
       <div class="section-label">
         <span>Statisztikák</span>
-        <span id="statsBadge">Heti</span>
+        <span id="statsBadge">Éves</span>
       </div>
       <div class="stats-top-bar">
         <div class="stats-tabs" role="tablist" aria-label="Statisztika időszak">
-          <button type="button" class="stats-tab-btn active" data-period="week" role="tab" aria-selected="true">Heti</button>
+          <button type="button" class="stats-tab-btn active" data-period="year" role="tab" aria-selected="true">Éves</button>
           <button type="button" class="stats-tab-btn" data-period="month" role="tab" aria-selected="false">Havi</button>
-          <button type="button" class="stats-tab-btn" data-period="year" role="tab" aria-selected="false">Éves</button>
+          <button type="button" class="stats-tab-btn" data-period="week" role="tab" aria-selected="false">Heti</button>
         </div>
       </div>
-      <div class="stats-period-caption" id="statsPeriodCaption"></div>
       <div class="stats-kpis" id="statsKpis"></div>
       <div class="stats-breakdown" id="statsBreakdown"></div>
     </div>
@@ -1157,7 +1151,7 @@
     let latestPlainText = '';
     let availableMonths = [];
     let rightMonthIndex = 0;
-    let activeStatsPeriod = 'week';
+    let activeStatsPeriod = 'year';
     let lastAnalyzedData = null;
 
     // Eszköz megjelenésének (dark / light) lekérése és szinkronizálása
@@ -1219,6 +1213,13 @@
       const allButLast = types.slice(0, -1);
       const last = types[types.length - 1];
       return `${capitalizeFirst(allButLast.join(', '))} és ${last} day`;
+    }
+
+    function formatTypeList(items) {
+      if (!items || items.length === 0) return '—';
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return `${items[0]} és ${items[1]}`;
+      return items.join(', ');
     }
 
     function getDayVisualKind(types) {
@@ -1398,47 +1399,94 @@
       return best;
     }
 
+    function getExtremeTypesLabel(countsByType, mode) {
+      const entries = ALL_WORKOUT_TYPES.map(t => ({
+        label: `${capitalizeFirst(t)} day`,
+        count: countsByType[t] || 0
+      }));
+      const total = entries.reduce((sum, item) => sum + item.count, 0);
+      if (total === 0) return '—';
+
+      const targetVal = mode === 'most'
+        ? Math.max(...entries.map(e => e.count))
+        : Math.min(...entries.map(e => e.count));
+
+      const matched = entries.filter(e => e.count === targetVal).map(e => e.label);
+      return formatTypeList(matched);
+    }
+
+    function buildYearMonthExtremes(yearEntries, year, today) {
+      const maxMonth = year === today.getFullYear() ? today.getMonth() : 11;
+      const monthCounts = [];
+
+      for (let m = 0; m <= maxMonth; m++) {
+        const count = yearEntries.filter(e => e.date.getMonth() === m).length;
+        monthCounts.push({
+          month: m,
+          name: capitalizeFirst(FULL_MONTHS_HU[m]),
+          count
+        });
+      }
+
+      const hasAny = monthCounts.some(item => item.count > 0);
+      if (!hasAny) {
+        return {
+          mostActiveMonth: '—',
+          mostPassiveMonth: '—'
+        };
+      }
+
+      const maxCount = Math.max(...monthCounts.map(m => m.count));
+      const minCount = Math.min(...monthCounts.map(m => m.count));
+
+      const activeList = monthCounts
+        .filter(m => m.count === maxCount)
+        .map(m => `${m.name} (${m.count})`);
+      const passiveList = monthCounts
+        .filter(m => m.count === minCount)
+        .map(m => `${m.name} (${m.count})`);
+
+      return {
+        mostActiveMonth: formatTypeList(activeList),
+        mostPassiveMonth: formatTypeList(passiveList)
+      };
+    }
+
     function buildPeriodStats(period, allEntries, today, monday, sunday) {
       const year = today.getFullYear();
       const month = today.getMonth();
 
       let filtered = [];
-      let periodLabel = '';
-      let weeksDivisor = 1;
 
       if (period === 'week') {
         filtered = allEntries.filter(e => e.date >= monday && e.date <= sunday);
-        const mStr = monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
-        const sStr = sunday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
-        periodLabel = `Aktuális hét (${mStr} – ${sStr})`;
-        weeksDivisor = 1;
       } else if (period === 'month') {
         filtered = allEntries.filter(e => e.date.getFullYear() === year && e.date.getMonth() === month);
-        periodLabel = `Aktuális hónap (${formatMonthLabel(year, month, year)})`;
-        const daysElapsed = Math.max(1, today.getDate());
-        weeksDivisor = daysElapsed / 7;
       } else {
         filtered = allEntries.filter(e => e.date.getFullYear() === year);
-        periodLabel = `Aktuális év (${year}.)`;
-        const startOfYear = new Date(year, 0, 1);
-        const daysElapsed = Math.max(1, Math.round((today - startOfYear) / (1000 * 60 * 60 * 24)) + 1);
-        weeksDivisor = daysElapsed / 7;
       }
 
       const push = filtered.filter(e => e.type === 'push').length;
       const pull = filtered.filter(e => e.type === 'pull').length;
       const leg  = filtered.filter(e => e.type === 'leg').length;
       const totalWorkouts = filtered.length;
-      const activeDaysCount = new Set(filtered.map(e => e.key)).size;
       const longestStreak = computeLongestStreakDays(filtered);
-      const weeklyAvg = (totalWorkouts / weeksDivisor).toFixed(1);
+
+      const countsByType = { push, pull, leg };
+      const mostFrequentType = getExtremeTypesLabel(countsByType, 'most');
+      const rarestType = getExtremeTypesLabel(countsByType, 'least');
+
+      const yearExtremes = period === 'year'
+        ? buildYearMonthExtremes(filtered, year, today)
+        : { mostActiveMonth: null, mostPassiveMonth: null };
 
       return {
-        periodLabel,
         totalWorkouts,
-        activeDaysCount,
         longestStreak,
-        weeklyAvg,
+        mostFrequentType,
+        rarestType,
+        mostActiveMonth: yearExtremes.mostActiveMonth,
+        mostPassiveMonth: yearExtremes.mostPassiveMonth,
         push,
         pull,
         leg
@@ -1593,9 +1641,9 @@
 
       const months = buildMonthsList(allEntries, today);
       const statsByPeriod = {
-        week: buildPeriodStats('week', allEntries, today, monday, sunday),
+        year: buildPeriodStats('year', allEntries, today, monday, sunday),
         month: buildPeriodStats('month', allEntries, today, monday, sunday),
-        year: buildPeriodStats('year', allEntries, today, monday, sunday)
+        week: buildPeriodStats('week', allEntries, today, monday, sunday)
       };
 
       return {
@@ -1621,31 +1669,44 @@
 
     function renderStatsView(data) {
       if (!data || !data.statsByPeriod) return;
-      const st = data.statsByPeriod[activeStatsPeriod] || data.statsByPeriod.week;
+      const st = data.statsByPeriod[activeStatsPeriod] || data.statsByPeriod.year;
 
-      const badgeMap = { week: 'Heti', month: 'Havi', year: 'Éves' };
-      document.getElementById('statsBadge').textContent = badgeMap[activeStatsPeriod] || 'Heti';
-      document.getElementById('statsPeriodCaption').innerHTML =
-        `<span>${st.periodLabel}</span><span>${st.totalWorkouts} edzés összesen</span>`;
+      const badgeMap = { year: 'Éves', month: 'Havi', week: 'Heti' };
+      document.getElementById('statsBadge').textContent = badgeMap[activeStatsPeriod] || 'Éves';
 
-      document.getElementById('statsKpis').innerHTML = `
+      let kpisHtml = `
         <div class="stat-box">
           <span class="stat-value">${st.totalWorkouts}</span>
           <span class="stat-label">Edzések száma</span>
         </div>
         <div class="stat-box">
-          <span class="stat-value">${st.activeDaysCount}</span>
-          <span class="stat-label">Edzésnapok</span>
-        </div>
-        <div class="stat-box">
           <span class="stat-value">${st.longestStreak} nap</span>
-          <span class="stat-label">Leghosszabb sorozat</span>
+          <span class="stat-label">Leghosszabb streak</span>
         </div>
         <div class="stat-box">
-          <span class="stat-value">${st.weeklyAvg}</span>
-          <span class="stat-label">Heti átlag</span>
+          <span class="stat-value">${st.mostFrequentType}</span>
+          <span class="stat-label">Leggyakoribb edzéstípus</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">${st.rarestType}</span>
+          <span class="stat-label">Legritkabb edzéstípus</span>
         </div>
       `;
+
+      if (activeStatsPeriod === 'year') {
+        kpisHtml += `
+          <div class="stat-box">
+            <span class="stat-value">${st.mostActiveMonth}</span>
+            <span class="stat-label">Legaktívabb hónap</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value">${st.mostPassiveMonth}</span>
+            <span class="stat-label">Legpasszívabb hónap</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('statsKpis').innerHTML = kpisHtml;
 
       const rows = [
         { key: 'push', label: 'Push day', count: st.push },

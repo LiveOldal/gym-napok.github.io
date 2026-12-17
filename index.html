@@ -1058,13 +1058,18 @@
       return `${monthLabel} ${dayNum}., ${fullDay}`;
     }
 
-    // Pl. ['push', 'leg'] -> "push és leg day", ['pull'] -> "pull day"
+    function capitalizeFirst(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Pl. ['push', 'leg'] -> "Push és leg day", ['pull'] -> "Pull day"
     function formatWorkoutsPhrase(types) {
       if (!types || types.length === 0) return '';
-      if (types.length === 1) return `${types[0]} day`;
-      const allButLast = types.slice(0, -1).join(', ');
+      if (types.length === 1) return `${capitalizeFirst(types[0])} day`;
+      const allButLast = types.slice(0, -1);
       const last = types[types.length - 1];
-      return `${allButLast} és ${last} day`;
+      return `${capitalizeFirst(allButLast.join(', '))} és ${last} day`;
     }
 
     function getDayVisualKind(types) {
@@ -1266,16 +1271,16 @@
         const dStr = formatFullDayDate(d, i);
         let state = 'future';
         let symbol = '❔';
-        let infoText = `${dStr} • hátralévő nap`;
+        let infoText = `${dStr} • Hátralévő nap`;
 
         if (k === todayKey) {
           state = hasWorkout ? 'trained-today' : 'today';
           symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🔷') : '◻️';
-          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • ma`;
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Ma`;
         } else if (d < today) {
           state = hasWorkout ? 'trained' : 'rest';
           symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🟦') : '__';
-          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • rest day`;
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Rest day`;
         }
 
         const shortTag = trainedTypes.length > 1
@@ -1460,12 +1465,12 @@
               infoText = `${dStr} • ${formatWorkoutsPhrase(d.types)}`;
             } else if (d.isToday) {
               classes.push('t-today-empty');
-              infoText = `${dStr} • ma`;
+              infoText = `${dStr} • Ma`;
             } else if (d.isFuture) {
               classes.push('t-future');
-              infoText = `${dStr} • hátralévő nap`;
+              infoText = `${dStr} • Hátralévő nap`;
             } else {
-              infoText = `${dStr} • rest day`;
+              infoText = `${dStr} • Rest day`;
             }
           }
 

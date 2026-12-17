@@ -764,6 +764,23 @@
       text-align: right;
     }
 
+    .stats-sub-block {
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stats-sub-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
     .type-color-push {
       color: var(--push);
       font-weight: 700;
@@ -776,6 +793,21 @@
 
     .type-color-leg {
       color: var(--leg-solid);
+      font-weight: 700;
+    }
+
+    .delta-pos {
+      color: var(--leg-solid);
+      font-weight: 700;
+    }
+
+    .delta-neg {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .delta-zero {
+      color: var(--muted);
       font-weight: 700;
     }
 
@@ -1224,10 +1256,18 @@
 
     function formatColoredTypeList(items) {
       if (!items || items.length === 0) return '—';
-      const colored = items.map(t => `<span class="type-color-${t}">${capitalizeFirst(t)} day</span>`);
-      if (colored.length === 1) return colored[0];
-      if (colored.length === 2) return `${colored[0]} és ${colored[1]}`;
-      return colored.join(', ');
+      if (items.length === 1) {
+        const t = items[0];
+        return `<span class="type-color-${t}">${capitalizeFirst(t)} day</span>`;
+      }
+      if (items.length === 2) {
+        const first = `<span class="type-color-${items[0]}">${capitalizeFirst(items[0])}</span>`;
+        const second = `<span class="type-color-${items[1]}">${capitalizeFirst(items[1])} day</span>`;
+        return `${first} és ${second}`;
+      }
+      return items
+        .map(t => `<span class="type-color-${t}">${capitalizeFirst(t)} day</span>`)
+        .join(', ');
     }
 
     function formatPlainList(items) {
@@ -1441,18 +1481,84 @@
       };
     }
 
+    function getMostActiveWeekday(entries) {
+      if (!entries || entries.length === 0) return '—';
+      const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
+      for (const e of entries) {
+        const jsDay = e.date.getDay();
+        const idx = jsDay === 0 ? 6 : jsDay - 1;
+        weekdayCounts[idx] += 1;
+      }
+      const maxVal = Math.max(...weekdayCounts);
+      if (maxVal === 0) return '—';
+      const winners = [];
+      for (let i = 0; i < 7; i++) {
+        if (weekdayCounts[i] === maxVal) {
+          winners.push(FULL_DAY_NAMES[i]);
+        }
+      }
+      return formatPlainList(winners);
+    }
+
+    function formatComparisonHtml(currentCount, prevCount, periodSuffix) {
+      const diff = currentCount - prevCount;
+      if (diff > 0) {
+        return `<span class="delta-pos">+${diff}</span> az előző ${periodSuffix} képest`;
+      }
+      if (diff < 0) {
+        return `<span class="delta-neg">${diff}</span> az előző ${periodSuffix} képest`;
+      }
+      return `<span class="delta-zero">0</span> az előző ${periodSuffix} képest`;
+    }
+
+    function formatLastByTypeHtml(allEntries, today) {
+      const pastOrToday = allEntries.filter(e => e.date <= today);
+      return ALL_WORKOUT_TYPES.map(type => {
+        const last = [...pastOrToday].reverse().find(e => e.type === type);
+        let valText = '—';
+        if (last) {
+          const diffDays = Math.round((today - last.date) / (1000 * 60 * 60 * 24));
+          if (diffDays === 0) valText = 'ma';
+          else if (diffDays === 1) valText = 'tegnap';
+          else valText = `${diffDays} napja`;
+        }
+        return `
+          <div class="stats-text-row">
+            <span class="type-color-${type}">${capitalizeFirst(type)} day</span>
+            <span class="stats-text-val">${valText}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     function buildPeriodStats(period, allEntries, today, monday, sunday) {
       const year = today.getFullYear();
       const month = today.getMonth();
 
       let filtered = [];
+      let prevFiltered = [];
+      let comparisonHtml = '';
+      let mostActiveDay = null;
 
       if (period === 'week') {
         filtered = allEntries.filter(e => e.date >= monday && e.date <= sunday);
+        const prevMonday = new Date(monday);
+        prevMonday.setDate(monday.getDate() - 7);
+        const prevSunday = new Date(sunday);
+        prevSunday.setDate(sunday.getDate() - 7);
+        prevFiltered = allEntries.filter(e => e.date >= prevMonday && e.date <= prevSunday);
+        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'héthez');
       } else if (period === 'month') {
         filtered = allEntries.filter(e => e.date.getFullYear() === year && e.date.getMonth() === month);
+        const prevM = getPrevMonthObj(year, month);
+        prevFiltered = allEntries.filter(e => e.date.getFullYear() === prevM.year && e.date.getMonth() === prevM.month);
+        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'hónaphoz');
+        mostActiveDay = getMostActiveWeekday(filtered);
       } else {
         filtered = allEntries.filter(e => e.date.getFullYear() === year);
+        prevFiltered = allEntries.filter(e => e.date.getFullYear() === year - 1);
+        comparisonHtml = formatComparisonHtml(filtered.length, prevFiltered.length, 'évhez');
+        mostActiveDay = getMostActiveWeekday(filtered);
       }
 
       const push = filtered.filter(e => e.type === 'push').length;
@@ -1472,8 +1578,10 @@
         totalWorkouts,
         mostFrequentTypeHtml,
         rarestTypeHtml,
+        mostActiveDay,
         mostActiveMonth: yearExtremes.mostActiveMonth,
         mostPassiveMonth: yearExtremes.mostPassiveMonth,
+        comparisonHtml,
         push,
         pull,
         leg
@@ -1650,6 +1758,7 @@
         recommendation,
         reason,
         statsByPeriod,
+        lastByTypeHtml: formatLastByTypeHtml(allEntries, today),
         plainText: plainLines.join('\n')
       };
     }
@@ -1667,6 +1776,10 @@
           <span class="stats-text-val">${st.totalWorkouts}</span>
         </div>
         <div class="stats-text-row">
+          <span class="stats-text-label">Előző időszakhoz képest:</span>
+          <span class="stats-text-val">${st.comparisonHtml}</span>
+        </div>
+        <div class="stats-text-row">
           <span class="stats-text-label">Leggyakoribb edzéstípus:</span>
           <span class="stats-text-val">${st.mostFrequentTypeHtml}</span>
         </div>
@@ -1676,8 +1789,21 @@
         </div>
       `;
 
+      if (activeStatsPeriod === 'month') {
+        rowsHtml += `
+          <div class="stats-text-row">
+            <span class="stats-text-label">Legaktívabb nap:</span>
+            <span class="stats-text-val">${st.mostActiveDay}</span>
+          </div>
+        `;
+      }
+
       if (activeStatsPeriod === 'year') {
         rowsHtml += `
+          <div class="stats-text-row">
+            <span class="stats-text-label">Legaktívabb nap:</span>
+            <span class="stats-text-val">${st.mostActiveDay}</span>
+          </div>
           <div class="stats-text-row">
             <span class="stats-text-label">Legaktívabb hónap:</span>
             <span class="stats-text-val">${st.mostActiveMonth}</span>
@@ -1688,6 +1814,13 @@
           </div>
         `;
       }
+
+      rowsHtml += `
+        <div class="stats-sub-block">
+          <div class="stats-sub-title">Legutóbbi alkalom típusonként</div>
+          ${data.lastByTypeHtml}
+        </div>
+      `;
 
       document.getElementById('statsTextList').innerHTML = rowsHtml;
 

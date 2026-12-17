@@ -1266,16 +1266,16 @@
         const dStr = formatFullDayDate(d, i);
         let state = 'future';
         let symbol = '❔';
-        let infoText = `${dStr} • Hátralévő nap`;
+        let infoText = `${dStr} • hátralévő nap`;
 
         if (k === todayKey) {
           state = hasWorkout ? 'trained-today' : 'today';
           symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🔷') : '◻️';
-          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Ma`;
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • ma`;
         } else if (d < today) {
           state = hasWorkout ? 'trained' : 'rest';
           symbol = hasWorkout ? (trainedTypes.length > 1 ? '🟥' : '🟦') : '__';
-          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • Rest day`;
+          infoText = hasWorkout ? `${dStr} • ${phrase}` : `${dStr} • rest day`;
         }
 
         const shortTag = trainedTypes.length > 1
@@ -1460,12 +1460,12 @@
               infoText = `${dStr} • ${formatWorkoutsPhrase(d.types)}`;
             } else if (d.isToday) {
               classes.push('t-today-empty');
-              infoText = `${dStr} • Ma`;
+              infoText = `${dStr} • ma`;
             } else if (d.isFuture) {
               classes.push('t-future');
-              infoText = `${dStr} • Hátralévő nap`;
+              infoText = `${dStr} • hátralévő nap`;
             } else {
-              infoText = `${dStr} • Rest day`;
+              infoText = `${dStr} • rest day`;
             }
           }
 

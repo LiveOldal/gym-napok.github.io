@@ -1556,6 +1556,12 @@
       return formatPlainList(winners);
     }
 
+    function getComparisonLabel(period) {
+      if (period === 'week') return 'Előző héthez képest:';
+      if (period === 'month') return 'Előző hónaphoz képest:';
+      return 'Előző évhez képest:';
+    }
+
     function formatComparisonNumberHtml(currentCount, prevCount) {
       const diff = currentCount - prevCount;
       if (diff > 0) {
@@ -1639,6 +1645,7 @@
         mostActiveDay,
         mostActiveMonth: yearExtremes.mostActiveMonth,
         mostPassiveMonth: yearExtremes.mostPassiveMonth,
+        comparisonLabel: getComparisonLabel(period),
         comparisonHtml,
         push,
         pull,
@@ -1839,7 +1846,7 @@
       if (st.comparisonHtml) {
         rowsHtml += `
           <div class="stats-text-row">
-            <span class="stats-text-label">Előző időszakhoz képest:</span>
+            <span class="stats-text-label">${st.comparisonLabel}</span>
             <span class="stats-text-val">${st.comparisonHtml}</span>
           </div>
         `;

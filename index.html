@@ -499,7 +499,7 @@
     }
 
     .history-day-labels.right .history-day-label {
-      justify-content: flex-start;
+      justify-content: flex-end;
     }
 
     .month-block-weeks {
@@ -672,30 +672,11 @@
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn-month-now {
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 0.72rem;
-      font-weight: 700;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn-month-nav:active:not(:disabled),
-    .btn-month-now:active:not(:disabled) {
+    .btn-month-nav:active:not(:disabled) {
       transform: scale(0.94);
     }
 
-    .btn-month-nav:disabled,
-    .btn-month-now:disabled {
+    .btn-month-nav:disabled {
       opacity: 0.35;
       cursor: default;
     }
@@ -959,8 +940,8 @@
           </div>
           <div class="month-nav">
             <button type="button" class="btn-month-nav" id="prevPairBtn" aria-label="Korábbi hónapok">‹</button>
-            <button type="button" class="btn-month-now" id="todayPairBtn" aria-label="Ugrás a jelenlegi hónapra">Ma</button>
             <button type="button" class="btn-month-nav" id="nextPairBtn" aria-label="Későbbi hónapok">›</button>
+            <button type="button" class="btn-month-nav" id="todayPairBtn" aria-label="Ugrás a jelenlegi hónapra">»</button>
           </div>
         </div>
         <div class="history-inspect-line" id="historyInspectLine"></div>
@@ -1514,8 +1495,8 @@
       const leftWeeksEl = document.getElementById('leftMonthWeeks');
       const rightWeeksEl = document.getElementById('rightMonthWeeks');
       const prevBtn = document.getElementById('prevPairBtn');
-      const todayPairBtn = document.getElementById('todayPairBtn');
       const nextBtn = document.getElementById('nextPairBtn');
+      const todayPairBtn = document.getElementById('todayPairBtn');
       const inspectEl = document.getElementById('historyInspectLine');
 
       inspectEl.textContent = '';
@@ -1526,8 +1507,8 @@
         leftWeeksEl.innerHTML = '';
         rightWeeksEl.innerHTML = '';
         prevBtn.disabled = true;
-        todayPairBtn.disabled = true;
         nextBtn.disabled = true;
+        todayPairBtn.disabled = true;
         return;
       }
 
@@ -1543,8 +1524,8 @@
       rightTitleEl.textContent = formatMonthLabel(rightMonth.year, rightMonth.month, currentYear);
 
       prevBtn.disabled = rightMonthIndex <= 1;
-      todayPairBtn.disabled = rightMonthIndex >= latestRightIndex;
       nextBtn.disabled = rightMonthIndex >= latestRightIndex;
+      todayPairBtn.disabled = rightMonthIndex >= latestRightIndex;
 
       const labelsHtml = DAY_NAMES.map(name =>
         `<span class="history-day-label">${name}</span>`
@@ -1711,17 +1692,17 @@
       }
     });
 
-    document.getElementById('todayPairBtn').addEventListener('click', () => {
-      const latestIndex = availableMonths.length - 1;
-      if (latestIndex >= 1 && rightMonthIndex !== latestIndex) {
-        rightMonthIndex = latestIndex;
+    document.getElementById('nextPairBtn').addEventListener('click', () => {
+      if (rightMonthIndex < availableMonths.length - 1) {
+        rightMonthIndex += 1;
         renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
       }
     });
 
-    document.getElementById('nextPairBtn').addEventListener('click', () => {
-      if (rightMonthIndex < availableMonths.length - 1) {
-        rightMonthIndex += 1;
+    document.getElementById('todayPairBtn').addEventListener('click', () => {
+      const latestIndex = availableMonths.length - 1;
+      if (latestIndex >= 1 && rightMonthIndex !== latestIndex) {
+        rightMonthIndex = latestIndex;
         renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
       }
     });

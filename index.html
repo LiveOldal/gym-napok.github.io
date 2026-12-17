@@ -517,6 +517,28 @@
       grid-column: 4;
     }
 
+    .dual-month-footer {
+      display: grid;
+      grid-template-columns: 20px 1fr 14px 1fr 20px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .dual-month-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .dual-month-count.left {
+      grid-column: 2;
+    }
+
+    .dual-month-count.right {
+      grid-column: 4;
+    }
+
     .history-week-col {
       display: flex;
       flex-direction: column;
@@ -1084,8 +1106,12 @@
       <div class="week-inspect-line" id="weekInspectLine"></div>
     </div>
 
-    <!-- 4. Tükörszimmetrikus két-hónapos History nézet -->
+    <!-- 4. Tükörszimmetrikus két-hónapos Havi nézet -->
     <div class="card">
+      <div class="section-label">
+        <span>Havi nézet</span>
+      </div>
+
       <div class="dual-month-header">
         <h2 class="dual-month-title left" id="leftMonthTitle">—</h2>
         <h2 class="dual-month-title right" id="rightMonthTitle">—</h2>
@@ -1096,6 +1122,11 @@
         <div class="month-block-weeks left" id="leftMonthWeeks"></div>
         <div class="month-block-weeks right" id="rightMonthWeeks"></div>
         <div class="history-day-labels right" id="historyDayLabelsRight"></div>
+      </div>
+
+      <div class="dual-month-footer">
+        <span class="dual-month-count left" id="leftMonthCount">—</span>
+        <span class="dual-month-count right" id="rightMonthCount">—</span>
       </div>
 
       <div class="history-bottom">
@@ -1237,6 +1268,14 @@
     function formatMonthLabel(year, month, currentYear) {
       const monthName = FULL_MONTHS_HU[month];
       return year === currentYear ? monthName : `${year}. ${monthName}`;
+    }
+
+    function countMonthWorkouts(allEntries, year, month) {
+      return allEntries.filter(e => e.date.getFullYear() === year && e.date.getMonth() === month).length;
+    }
+
+    function formatMonthWorkoutCount(count) {
+      return `${count} edzés`;
     }
 
     function formatFullDayDate(dateObj, dayIdx) {
@@ -1762,6 +1801,7 @@
 
       return {
         today,
+        allEntries,
         byDate,
         monday,
         sunday,
@@ -1970,6 +2010,8 @@
     function renderDualMonthHistory(data) {
       const leftTitleEl = document.getElementById('leftMonthTitle');
       const rightTitleEl = document.getElementById('rightMonthTitle');
+      const leftCountEl = document.getElementById('leftMonthCount');
+      const rightCountEl = document.getElementById('rightMonthCount');
       const dayLabelsLeftEl = document.getElementById('historyDayLabelsLeft');
       const dayLabelsRightEl = document.getElementById('historyDayLabelsRight');
       const leftWeeksEl = document.getElementById('leftMonthWeeks');
@@ -1984,6 +2026,8 @@
       if (availableMonths.length < 2) {
         leftTitleEl.textContent = '—';
         rightTitleEl.textContent = '—';
+        leftCountEl.textContent = '—';
+        rightCountEl.textContent = '—';
         leftWeeksEl.innerHTML = '';
         rightWeeksEl.innerHTML = '';
         prevBtn.disabled = true;
@@ -1999,9 +2043,12 @@
       const leftMonth = availableMonths[rightMonthIndex - 1];
       const rightMonth = availableMonths[rightMonthIndex];
       const currentYear = data.today.getFullYear();
+      const entries = data.allEntries || [];
 
       leftTitleEl.textContent = formatMonthLabel(leftMonth.year, leftMonth.month, currentYear);
       rightTitleEl.textContent = formatMonthLabel(rightMonth.year, rightMonth.month, currentYear);
+      leftCountEl.textContent = formatMonthWorkoutCount(countMonthWorkouts(entries, leftMonth.year, leftMonth.month));
+      rightCountEl.textContent = formatMonthWorkoutCount(countMonthWorkouts(entries, rightMonth.year, rightMonth.month));
 
       prevBtn.disabled = rightMonthIndex <= 1;
       nextBtn.disabled = rightMonthIndex >= latestRightIndex;

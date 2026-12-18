@@ -1295,12 +1295,19 @@
       return `${monthLabel} ${dayNum}., ${fullDay}`;
     }
 
-    function formatWeeklyGoalsSummary(pushCount, pullCount) {
+    function getRemainingDaysInWeekIncludingToday(today) {
+      const jsDay = today.getDay();
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      return 7 - idx;
+    }
+
+    function formatWeeklyGoalsSummary(pushCount, pullCount, today) {
       const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
       const neededRequired = Math.max(0, 4 - doneRequired);
-      if (doneRequired === 0) return `${neededRequired} szükséges`;
-      if (neededRequired > 0) return `${doneRequired} kész, ${neededRequired} szükséges`;
-      return `${doneRequired} kész`;
+      const daysLeft = getRemainingDaysInWeekIncludingToday(today);
+      if (doneRequired === 0) return `${neededRequired} szükséges, ${daysLeft} hátra`;
+      if (neededRequired > 0) return `${doneRequired} kész, ${neededRequired} szükséges, ${daysLeft} hátra`;
+      return `${doneRequired} kész, ${daysLeft} hátra`;
     }
 
     function capitalizeFirst(str) {
@@ -2117,7 +2124,7 @@
       const mStr = data.monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       const sStr = data.sunday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       document.getElementById('weekRangeLabel').textContent = `${mStr} – ${sStr}`;
-      document.getElementById('weeklyGoalsSummary').textContent = formatWeeklyGoalsSummary(data.pushCount, data.pullCount);
+      document.getElementById('weeklyGoalsSummary').textContent = formatWeeklyGoalsSummary(data.pushCount, data.pullCount, data.today);
       document.getElementById('weeklyCountBadge').textContent = `${data.totalWeekWorkouts} / 5 edzés`;
 
       const heroCard = document.getElementById('heroCard');

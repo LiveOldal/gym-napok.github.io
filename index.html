@@ -1562,19 +1562,37 @@
       };
     }
 
-    function getMostActiveWeekday(entries) {
-      if (!entries || entries.length === 0) return '—';
+    function getWeekdayCounts(entries) {
       const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
       for (const e of entries) {
         const jsDay = e.date.getDay();
         const idx = jsDay === 0 ? 6 : jsDay - 1;
         weekdayCounts[idx] += 1;
       }
+      return weekdayCounts;
+    }
+
+    function getMostActiveWeekday(entries) {
+      if (!entries || entries.length === 0) return '—';
+      const weekdayCounts = getWeekdayCounts(entries);
       const maxVal = Math.max(...weekdayCounts);
       if (maxVal === 0) return '—';
       const winners = [];
       for (let i = 0; i < 7; i++) {
         if (weekdayCounts[i] === maxVal) {
+          winners.push(FULL_DAY_NAMES[i]);
+        }
+      }
+      return formatPlainList(winners);
+    }
+
+    function getLeastActiveWeekday(entries) {
+      if (!entries || entries.length === 0) return '—';
+      const weekdayCounts = getWeekdayCounts(entries);
+      const minVal = Math.min(...weekdayCounts);
+      const winners = [];
+      for (let i = 0; i < 7; i++) {
+        if (weekdayCounts[i] === minVal) {
           winners.push(FULL_DAY_NAMES[i]);
         }
       }
@@ -1626,6 +1644,7 @@
       let prevFiltered = [];
       let showComparison = true;
       let mostActiveDay = null;
+      let leastActiveDay = null;
 
       if (period === 'week') {
         filtered = allEntries.filter(e => e.date >= monday && e.date <= sunday);
@@ -1639,11 +1658,13 @@
         const prevM = getPrevMonthObj(year, month);
         prevFiltered = allEntries.filter(e => e.date.getFullYear() === prevM.year && e.date.getMonth() === prevM.month);
         mostActiveDay = getMostActiveWeekday(filtered);
+        leastActiveDay = getLeastActiveWeekday(filtered);
       } else {
         filtered = allEntries.filter(e => e.date.getFullYear() === year);
         prevFiltered = allEntries.filter(e => e.date.getFullYear() === year - 1);
         showComparison = prevFiltered.length > 0;
         mostActiveDay = getMostActiveWeekday(filtered);
+        leastActiveDay = getLeastActiveWeekday(filtered);
       }
 
       const comparisonHtml = showComparison
@@ -1668,6 +1689,7 @@
         mostFrequentTypeHtml,
         rarestTypeHtml,
         mostActiveDay,
+        leastActiveDay,
         mostActiveMonth: yearExtremes.mostActiveMonth,
         mostPassiveMonth: yearExtremes.mostPassiveMonth,
         comparisonLabel: getComparisonLabel(period),
@@ -1894,6 +1916,10 @@
             <span class="stats-text-label">Legaktívabb nap:</span>
             <span class="stats-text-val">${st.mostActiveDay}</span>
           </div>
+          <div class="stats-text-row">
+            <span class="stats-text-label">Legpasszívabb nap:</span>
+            <span class="stats-text-val">${st.leastActiveDay}</span>
+          </div>
         `;
       }
 
@@ -1902,6 +1928,10 @@
           <div class="stats-text-row">
             <span class="stats-text-label">Legaktívabb nap:</span>
             <span class="stats-text-val">${st.mostActiveDay}</span>
+          </div>
+          <div class="stats-text-row">
+            <span class="stats-text-label">Legpasszívabb nap:</span>
+            <span class="stats-text-val">${st.leastActiveDay}</span>
           </div>
           <div class="stats-text-row">
             <span class="stats-text-label">Legaktívabb hónap:</span>

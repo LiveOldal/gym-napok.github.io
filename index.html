@@ -2006,21 +2006,27 @@
       }).join('');
     }
 
-    function renderSplitRow(name, count, target, segClass, isOptional = false) {
+        function renderSplitRow(name, count, target, segClass, isOptional = false) {
       const done = count >= target;
       let dotColor = 'var(--red)';
       let statusText = `${target} szükséges`;
 
       if (isOptional) {
-        dotColor = done ? 'var(--done)' : 'var(--muted)';
-        statusText = done ? `${count} kész` : '1 opcionális';
+        if (done) {
+          dotColor = 'var(--leg-solid)';
+          statusText = `${count} kész`;
+        } else {
+          dotColor = 'var(--muted)';
+          statusText = '1 opcionális';
+        }
       } else if (done) {
-        dotColor = 'var(--done)';
+        dotColor = 'var(--leg-solid)';
         statusText = `${count} kész`;
       } else if (count > 0) {
         dotColor = 'var(--yellow)';
         statusText = `${count} kész, ${target - count} szükséges`;
       }
+
 
       const segCount = Math.max(target, count);
       let segmentsHtml = '';

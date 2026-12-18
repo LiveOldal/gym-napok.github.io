@@ -152,7 +152,6 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--text);
-      text-transform: capitalize;
     }
 
     /* Cards */
@@ -1086,7 +1085,7 @@
     <div class="card">
       <div class="section-label">
         <span>Heti célok</span>
-        <span>Hétfő – Vasárnap</span>
+        <span id="weeklyGoalsSummary">—</span>
       </div>
       <div class="split-list" id="splitList"></div>
 
@@ -1198,11 +1197,13 @@
     };
 
     const SHORT_MONTHS_HU = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+    const CAP_SHORT_MONTHS_HU = ['Jan.', 'Febr.', 'Márc.', 'Ápr.', 'Máj.', 'Jún.', 'Júl.', 'Aug.', 'Szept.', 'Okt.', 'Nov.', 'Dec.'];
     const FULL_MONTHS_HU = [
       'január', 'február', 'március', 'április', 'május', 'június',
       'július', 'augusztus', 'szeptember', 'október', 'november', 'december'
     ];
     const DAY_NAMES = ['H', 'K', 'Sz', 'Cs', 'P', 'Sz', 'V'];
+    const MED_DAY_NAMES = ['Hét', 'Kedd', 'Szer', 'Csüt', 'Pént', 'Szom', 'Vas'];
     const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 
@@ -1278,11 +1279,28 @@
       return `${count} edzés`;
     }
 
+    function formatHeaderTodayLabel(dateObj) {
+      const monthStr = CAP_SHORT_MONTHS_HU[dateObj.getMonth()];
+      const dayNum = dateObj.getDate();
+      const jsDay = dateObj.getDay();
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      const dayName = MED_DAY_NAMES[idx];
+      return `${monthStr} ${dayNum}., ${dayName}`;
+    }
+
     function formatFullDayDate(dateObj, dayIdx) {
       const monthLabel = SHORT_MONTHS_HU[dateObj.getMonth()];
       const dayNum = dateObj.getDate();
       const fullDay = FULL_DAY_NAMES[dayIdx];
       return `${monthLabel} ${dayNum}., ${fullDay}`;
+    }
+
+    function formatWeeklyGoalsSummary(pushCount, pullCount) {
+      const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
+      const neededRequired = Math.max(0, 4 - doneRequired);
+      if (doneRequired === 0) return `${neededRequired} szükséges`;
+      if (neededRequired > 0) return `${doneRequired} kész, ${neededRequired} szükséges`;
+      return `${doneRequired} kész`;
     }
 
     function capitalizeFirst(str) {
@@ -2094,13 +2112,12 @@
         rightMonthIndex = foundIdx >= 1 ? foundIdx : Math.max(1, availableMonths.length - 1);
       }
 
-      document.getElementById('todayLabel').textContent = data.today.toLocaleDateString('hu-HU', {
-        month: 'short', day: 'numeric', weekday: 'short'
-      });
+      document.getElementById('todayLabel').textContent = formatHeaderTodayLabel(data.today);
 
       const mStr = data.monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       const sStr = data.sunday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
       document.getElementById('weekRangeLabel').textContent = `${mStr} – ${sStr}`;
+      document.getElementById('weeklyGoalsSummary').textContent = formatWeeklyGoalsSummary(data.pushCount, data.pullCount);
       document.getElementById('weeklyCountBadge').textContent = `${data.totalWeekWorkouts} / 5 edzés`;
 
       const heroCard = document.getElementById('heroCard');

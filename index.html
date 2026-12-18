@@ -791,6 +791,16 @@
       text-align: right;
     }
 
+    .result-success {
+      color: var(--leg-solid);
+      font-weight: 700;
+    }
+
+    .result-fail {
+      color: var(--red);
+      font-weight: 700;
+    }
+
     .stats-sub-block {
       padding-top: 6px;
       margin-top: 2px;
@@ -1699,8 +1709,11 @@
         ? buildYearMonthExtremes(filtered, year, today)
         : { mostActiveMonth: null, mostPassiveMonth: null };
 
+      const weekSuccessful = period === 'week' ? (push >= 2 && pull >= 2) : null;
+
       return {
         totalWorkouts,
+        weekSuccessful,
         mostFrequentTypeHtml,
         rarestTypeHtml,
         mostActiveDay,
@@ -1918,6 +1931,18 @@
           <span class="stats-text-val">${st.totalWorkouts}</span>
         </div>
       `;
+
+      if (activeStatsPeriod === 'week') {
+        const resultHtml = st.weekSuccessful
+          ? '<span class="result-success">Sikeres</span>'
+          : '<span class="result-fail">Sikertelen</span>';
+        rowsHtml += `
+          <div class="stats-text-row">
+            <span class="stats-text-label">Eredmény:</span>
+            <span class="stats-text-val">${resultHtml}</span>
+          </div>
+        `;
+      }
 
       if (st.comparisonHtml) {
         rowsHtml += `

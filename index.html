@@ -938,10 +938,8 @@
       position: relative;
     }
 
-    .progress-seg.filled-push { background: var(--push); box-shadow: 0 0 10px var(--push-glow); }
-    .progress-seg.filled-pull { background: var(--pull); box-shadow: 0 0 10px var(--pull-glow); }
-    .progress-seg.filled-leg  { background: var(--leg);  box-shadow: 0 0 10px var(--leg-glow); }
-    .progress-seg.filled-done { background: var(--done); box-shadow: 0 0 10px var(--done-glow); }
+    .progress-seg.filled-yellow { background: var(--yellow); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+    .progress-seg.filled-green  { background: var(--leg);    box-shadow: 0 0 10px var(--leg-glow); }
 
     /* Last Workout Footer */
     .last-workout-bar {
@@ -2006,14 +2004,16 @@
       }).join('');
     }
 
-        function renderSplitRow(name, count, target, segClass, isOptional = false) {
+    function renderSplitRow(name, count, target, segClass, isOptional = false) {
       const done = count >= target;
       let dotColor = 'var(--red)';
+      let fillClass = '';
       let statusText = `${target} szükséges`;
 
       if (isOptional) {
         if (done) {
           dotColor = 'var(--leg-solid)';
+          fillClass = 'filled-green';
           statusText = `${count} kész`;
         } else {
           dotColor = 'var(--muted)';
@@ -2021,19 +2021,20 @@
         }
       } else if (done) {
         dotColor = 'var(--leg-solid)';
+        fillClass = 'filled-green';
         statusText = `${count} kész`;
       } else if (count > 0) {
         dotColor = 'var(--yellow)';
+        fillClass = 'filled-yellow';
         statusText = `${count} kész, ${target - count} szükséges`;
       }
-
 
       const segCount = Math.max(target, count);
       let segmentsHtml = '';
       for (let i = 0; i < segCount; i++) {
         const filled = i < count;
-        const fillClass = filled ? (done ? 'filled-done' : segClass) : '';
-        segmentsHtml += `<div class="progress-seg ${fillClass}"></div>`;
+        const segFillClass = filled ? fillClass : '';
+        segmentsHtml += `<div class="progress-seg ${segFillClass}"></div>`;
       }
 
       return `

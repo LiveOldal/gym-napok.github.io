@@ -163,6 +163,10 @@
       box-shadow: var(--card-shadow);
     }
 
+    .card.is-historical {
+      border: 1.5px solid var(--yellow);
+    }
+
     .section-label {
       font-size: 0.72rem;
       font-weight: 700;
@@ -741,6 +745,8 @@
       padding: 8px 10px;
       font-size: 0.8rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
     }
@@ -1147,16 +1153,16 @@
     </div>
 
     <!-- 5. Statisztikák nézet -->
-    <div class="card">
+    <div class="card" id="statsCard">
       <div class="section-label">
         <span>Statisztikák</span>
         <span id="statsBadge">Heti</span>
       </div>
       <div class="stats-top-bar">
         <div class="stats-tabs" role="tablist" aria-label="Statisztika időszak">
-          <button type="button" class="stats-tab-btn" data-period="year" role="tab" aria-selected="false">Éves</button>
-          <button type="button" class="stats-tab-btn" data-period="month" role="tab" aria-selected="false">Havi</button>
-          <button type="button" class="stats-tab-btn active" data-period="week" role="tab" aria-selected="true">Heti</button>
+          <button type="button" class="stats-tab-btn" data-period="year" role="tab" aria-selected="false">ÉVES</button>
+          <button type="button" class="stats-tab-btn" data-period="month" role="tab" aria-selected="false">HAVI</button>
+          <button type="button" class="stats-tab-btn active" data-period="week" role="tab" aria-selected="true">HETI</button>
         </div>
       </div>
       <div class="stats-text-list" id="statsTextList"></div>
@@ -1229,6 +1235,7 @@
     let rightMonthIndex = 0;
     let activeStatsPeriod = 'week';
     let lastAnalyzedData = null;
+    let selectedHistoryDateKey = null;
 
     // Eszköz megjelenésének (dark / light) lekérése és szinkronizálása
     const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1260,6 +1267,13 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(key) {
+      if (!key) return null;
+      const parts = key.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
     function monthKey(year, month) {
@@ -1636,9 +1650,12 @@
       }).join('');
     }
 
-    function buildPeriodStats(period, allEntries, today, monday, sunday) {
-      const year = today.getFullYear();
-      const month = today.getMonth();
+    function buildPeriodStats(period, allEntries, refDate, today) {
+      const year = refDate.getFullYear();
+      const month = refDate.getMonth();
+      const monday = getMondayOfWeek(refDate);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
 
       let filtered = [];
       let prevFiltered = [];
@@ -1698,6 +1715,19 @@
         pull,
         leg
       };
+    }
+
+    function isSamePeriod(period, refDate, today) {
+      if (period === 'year') {
+        return refDate.getFullYear() === today.getFullYear();
+      }
+      if (period === 'month') {
+        return refDate.getFullYear() === today.getFullYear() &&
+               refDate.getMonth() === today.getMonth();
+      }
+      const refMon = getMondayOfWeek(refDate);
+      const todayMon = getMondayOfWeek(today);
+      return dateKey(refMon) === dateKey(todayMon);
     }
 
     function analyze(rawText) {
@@ -1847,11 +1877,6 @@
       }
 
       const months = buildMonthsList(allEntries, today);
-      const statsByPeriod = {
-        year: buildPeriodStats('year', allEntries, today, monday, sunday),
-        month: buildPeriodStats('month', allEntries, today, monday, sunday),
-        week: buildPeriodStats('week', allEntries, today, monday, sunday)
-      };
 
       return {
         today,
@@ -1870,15 +1895,21 @@
         todayType,
         recommendation,
         reason,
-        statsByPeriod,
         lastByTypeHtml: formatLastByTypeHtml(allEntries, today),
         plainText: plainLines.join('\n')
       };
     }
 
     function renderStatsView(data) {
-      if (!data || !data.statsByPeriod) return;
-      const st = data.statsByPeriod[activeStatsPeriod] || data.statsByPeriod.week;
+      if (!data) return;
+      const refDate = parseDateKey(selectedHistoryDateKey) || data.today;
+      const isHistorical = !isSamePeriod(activeStatsPeriod, refDate, data.today);
+      const statsCard = document.getElementById('statsCard');
+      if (statsCard) {
+        statsCard.classList.toggle('is-historical', isHistorical);
+      }
+
+      const st = buildPeriodStats(activeStatsPeriod, data.allEntries, refDate, data.today);
 
       const badgeMap = { year: 'Éves', month: 'Havi', week: 'Heti' };
       document.getElementById('statsBadge').textContent = badgeMap[activeStatsPeriod] || 'Heti';
@@ -2057,7 +2088,7 @@
             }
           }
 
-          return `<button type="button" class="${classes.join(' ')}" data-info="${infoText}" data-interactive="${interactive}" aria-label="${infoText || 'Másik hónap napja'}"></button>`;
+          return `<button type="button" class="${classes.join(' ')}" data-date="${d.key}" data-info="${infoText}" data-interactive="${interactive}" aria-label="${infoText || 'Másik hónap napja'}"></button>`;
         }).join('');
 
         return `
@@ -2130,7 +2161,9 @@
         tile.addEventListener('click', () => {
           document.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
           tile.classList.add('selected');
+          selectedHistoryDateKey = tile.getAttribute('data-date') || null;
           inspectEl.textContent = tile.getAttribute('data-info') || '';
+          renderStatsView(lastAnalyzedData);
         });
       });
     }
@@ -2144,6 +2177,7 @@
       availableMonths = data.months;
       if (options.resetToCurrentPair || !prevRightKey) {
         rightMonthIndex = Math.max(1, availableMonths.length - 1);
+        selectedHistoryDateKey = null;
       } else {
         const foundIdx = availableMonths.findIndex(m => m.key === prevRightKey);
         rightMonthIndex = foundIdx >= 1 ? foundIdx : Math.max(1, availableMonths.length - 1);
@@ -2294,14 +2328,18 @@
     document.getElementById('prevPairBtn').addEventListener('click', () => {
       if (rightMonthIndex > 1) {
         rightMonthIndex -= 1;
-        renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
+        selectedHistoryDateKey = null;
+        renderDualMonthHistory(lastAnalyzedData);
+        renderStatsView(lastAnalyzedData);
       }
     });
 
     document.getElementById('nextPairBtn').addEventListener('click', () => {
       if (rightMonthIndex < availableMonths.length - 1) {
         rightMonthIndex += 1;
-        renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
+        selectedHistoryDateKey = null;
+        renderDualMonthHistory(lastAnalyzedData);
+        renderStatsView(lastAnalyzedData);
       }
     });
 
@@ -2309,7 +2347,9 @@
       const latestIndex = availableMonths.length - 1;
       if (latestIndex >= 1 && rightMonthIndex !== latestIndex) {
         rightMonthIndex = latestIndex;
-        renderDualMonthHistory(analyze(document.getElementById('rawInput').value));
+        selectedHistoryDateKey = null;
+        renderDualMonthHistory(lastAnalyzedData);
+        renderStatsView(lastAnalyzedData);
       }
     });
 

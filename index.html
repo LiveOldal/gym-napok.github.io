@@ -1932,18 +1932,6 @@
         </div>
       `;
 
-      if (activeStatsPeriod === 'week') {
-        const resultHtml = st.weekSuccessful
-          ? '<span class="result-success">Sikeres</span>'
-          : '<span class="result-fail">Sikertelen</span>';
-        rowsHtml += `
-          <div class="stats-text-row">
-            <span class="stats-text-label">Eredmény:</span>
-            <span class="stats-text-val">${resultHtml}</span>
-          </div>
-        `;
-      }
-
       if (st.comparisonHtml) {
         rowsHtml += `
           <div class="stats-text-row">
@@ -1963,6 +1951,18 @@
           <span class="stats-text-val">${st.rarestTypeHtml}</span>
         </div>
       `;
+
+      if (activeStatsPeriod === 'week') {
+        const resultHtml = st.weekSuccessful
+          ? '<span class="result-success">Sikeres</span>'
+          : '<span class="result-fail">Sikertelen</span>';
+        rowsHtml += `
+          <div class="stats-text-row">
+            <span class="stats-text-label">Eredmény:</span>
+            <span class="stats-text-val">${resultHtml}</span>
+          </div>
+        `;
+      }
 
       if (activeStatsPeriod === 'month') {
         rowsHtml += `

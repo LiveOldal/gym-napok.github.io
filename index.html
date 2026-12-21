@@ -1187,7 +1187,7 @@
         <span>📝 Jegyzet adatok (Gym data)</span>
         <span>Szerkesztés ▾</span>
       </summary>
-      <textarea id="rawInput" placeholder="Illeszd be ide a Gym data jegyzet sorait..."></textarea>
+      <textarea id="rawInput" placeholder="Illeszd be ide a 2026. dec. 20. utáni Gym data sorokat..."></textarea>
       <button class="btn-save" id="recalcBtn">Adatok frissítése</button>
     </details>
   </div>
@@ -1221,7 +1221,170 @@
     const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 
-    const SAMPLE_DATA = `Gym data
+    const URL_CUTOFF_KEY = '2026-12-20';
+    const STORAGE_KEY = 'gym_data_incremental';
+    const LEGACY_STORAGE_KEY = 'gym_data';
+
+    // Beágyazott alapadatok (2026. dec. 20-ig) – nem kell URL-ben átadni
+    const BASE_DATA = `Gym data
+2026. ápr. 2. - push day
+2026. ápr. 3. - pull day
+2026. ápr. 4. - push day
+—— ÚJ HÉT ——
+2026. ápr. 6. - pull day
+2026. ápr. 7. - push day
+2026. ápr. 9. - pull day
+—— ÚJ HÉT ——
+2026. ápr. 12. - push day
+2026. ápr. 14. - pull day
+2026. ápr. 15. - push day
+2026. ápr. 16. - pull day
+2026. ápr. 17. - push day
+2026. ápr. 19. - pull day
+—— ÚJ HÉT ——
+2026. ápr. 21. - push day
+2026. ápr. 22. - pull day
+2026. ápr. 23. - leg day
+2026. ápr. 26. - push day
+—— ÚJ HÉT ——
+2026. ápr. 27. - pull day
+2026. ápr. 28. - push day
+2026. ápr. 30. - leg day
+—— ÚJ HÉT ——
+2026. máj. 1. - pull day
+2026. máj. 3. - push day
+—— ÚJ HÉT ——
+2026. máj. 5. - pull day
+2026. máj. 6. - push day
+2026. máj. 8. - pull day
+2026. máj. 10. - push day
+—— ÚJ HÉT ——
+2026. máj. 11. - pull day
+2026. máj. 13. - push day
+—— ÚJ HÉT ——
+2026. máj. 18. - pull day
+2026. máj. 19. - push day
+2026. máj. 20. - pull day
+2026. máj. 23. - push day
+—— ÚJ HÉT ——
+2026. máj. 24. - pull day
+2026. máj. 27. - pull day
+2026. máj. 28. - push day
+2026. máj. 30. - leg day
+—— ÚJ HÉT ——
+2026. jún. 1. - push day
+2026. jún. 2. - pull day
+2026. jún. 3. - push day
+2026. jún. 7. - pull day
+—— ÚJ HÉT ——
+2026. jún. 8. - push day
+2026. jún. 10. - leg day
+2026. jún. 12. - push day
+2026. jún. 13. - pull day
+—— ÚJ HÉT ——
+2026. jún. 15. - push day
+2026. jún. 17. - pull day
+2026. jún. 19. - pull day
+2026. jún. 20. - push day
+—— ÚJ HÉT ——
+2026. jún. 22. - pull day
+2026. jún. 23. - push day
+2026. jún. 24. - pull day
+2026. jún. 26. - leg day
+2026. jún. 27. - push day
+—— ÚJ HÉT ——
+2026. jún. 29. - pull day
+2026. jún. 30. - push day
+2026. júl. 2. - pull day
+2026. júl. 3. - leg day
+2026. júl. 5. - push day
+—— ÚJ HÉT ——
+2026. júl. 6. - pull day
+2026. júl. 7. - push day
+2026. júl. 9. - pull day
+2026. júl. 10. - push day
+—— ÚJ HÉT ——
+2026. júl. 15. - leg day
+—— ÚJ HÉT ——
+2026. júl. 20. - pull day
+2026. júl. 21. - push day
+2026. júl. 22. - pull day
+—— ÚJ HÉT ——
+—— ÚJ HÉT ——
+2026. aug. 3. - pull day
+2026. aug. 4. - push day
+2026. aug. 6. - pull day
+2026. aug. 7. - push day
+2026. aug. 8. - leg day
+—— ÚJ HÉT ——
+2026. aug. 10. - pull day
+2026. aug. 13. - push day
+2026. aug. 15. - pull day
+2026. aug. 16. - push day
+—— ÚJ HÉT ——
+2026. aug. 17. - pull day
+2026. aug. 19. - push day
+2026. aug. 22. - pull day
+—— ÚJ HÉT ——
+2026. aug. 24. - push day
+2026. aug. 26. - leg day
+2026. aug. 27. - leg day
+2026. aug. 29. - pull day
+—— ÚJ HÉT ——
+2026. szept. 3. - push day
+2026. szept. 4. - pull day
+2026. szept. 6. - leg day
+—— ÚJ HÉT ——
+2026. szept. 8. - pull day
+2026. szept. 9. - push day
+2026. szept. 10. - pull day
+2026. szept. 13. - push day
+—— ÚJ HÉT ——
+2026. szept. 14. - pull day
+2026. szept. 16. - leg day
+2026. szept. 17. - push day
+2026. szept. 19. - pull day
+—— ÚJ HÉT ——
+2026. szept. 21. - leg day
+2026. szept. 22. - pull day
+2026. szept. 23. - push day
+—— ÚJ HÉT ——
+2026. szept. 28. - pull day
+2026. szept. 29. - push day
+—— ÚJ HÉT ——
+2026. okt. 4. - pull day
+2026. okt. 5. - push day
+2026. okt. 6. - pull day
+2026. okt. 7. - push day
+—— ÚJ HÉT ——
+2026. okt. 11. - pull day
+2026. okt. 12. - push day
+2026. okt. 13. - pull day
+2026. okt. 14. - push day
+2026. okt. 15. - leg day
+2026. okt. 17. - pull day
+—— ÚJ HÉT ——
+2026. okt. 20. - push day
+2026. okt. 21. - pull day
+—— ÚJ HÉT ——
+2026. okt. 24. - push day
+—— ÚJ HÉT ——
+2026. okt. 27. - pull day
+2026. okt. 28. - push day
+2026. okt. 29. - pull day
+2026. okt. 31. - push day
+—— ÚJ HÉT ——
+2026. nov. 3. - pull day
+2026. nov. 4. - push day
+2026. nov. 5. - pull day
+2026. nov. 7. - leg day
+2026. nov. 8. - push day
+—— ÚJ HÉT ——
+2026. nov. 11. - pull day
+2026. nov. 14. - push day
+2026. nov. 15. - pull day
+—— ÚJ HÉT ——
+2026. nov. 18. - push day
 2026. nov. 19. - pull day
 2026. nov. 21. - leg day
 2026. nov. 22. - push day
@@ -1236,7 +1399,16 @@
 2026. dec. 5. - leg day
 2026. dec. 6. - pull day
 —— ÚJ HÉT ——
-2026. dec. 8. - push day`;
+2026. dec. 8. - push day
+2026. dec. 9. - pull day
+2026. dec. 12. - push day
+2026. dec. 13. - pull day
+—— ÚJ HÉT ——
+2026. dec. 15. - push day
+2026. dec. 16. - pull day
+2026. dec. 18. - push day
+2026. dec. 20. - pull day
+—— ÚJ HÉT ——`;
 
     let latestPlainText = '';
     let availableMonths = [];
@@ -1417,11 +1589,11 @@
       const type = match[4].toLowerCase();
       if (!(monthStr in MONTHS_HU)) return null;
       const date = new Date(year, MONTHS_HU[monthStr], day);
-      return { date, key: dateKey(date), type };
+      return { date, key: dateKey(date), type, rawLine: line.trim() };
     }
 
     function parseEntries(rawText) {
-      const lines = rawText.split(/\r?\n/);
+      const lines = (rawText || '').split(/\r?\n/);
       const entries = [];
       for (const line of lines) {
         const trimmed = line.trim();
@@ -1433,6 +1605,41 @@
       }
       entries.sort((a, b) => a.date - b.date);
       return entries;
+    }
+
+    function extractIncrementalLines(rawText, afterCutoffOnly = false) {
+      const baseEntries = parseEntries(BASE_DATA);
+      const baseSignatures = new Set(baseEntries.map(e => `${e.key}|${e.type}`));
+      const parsed = parseEntries(rawText);
+      const seen = new Set();
+      const resultLines = [];
+
+      for (const e of parsed) {
+        const sig = `${e.key}|${e.type}`;
+        if (baseSignatures.has(sig)) continue;
+        if (afterCutoffOnly && e.key <= URL_CUTOFF_KEY) continue;
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+        resultLines.push(e.rawLine);
+      }
+
+      return resultLines.join('\n');
+    }
+
+    function mergeWithBaseData(incrementalText) {
+      const baseEntries = parseEntries(BASE_DATA);
+      const extraEntries = parseEntries(incrementalText);
+      const bySig = new Map();
+
+      for (const e of baseEntries) {
+        bySig.set(`${e.key}|${e.type}`, e);
+      }
+      for (const e of extraEntries) {
+        bySig.set(`${e.key}|${e.type}`, e);
+      }
+
+      const merged = Array.from(bySig.values()).sort((a, b) => a.date - b.date);
+      return ['Gym data', ...merged.map(e => e.rawLine)].join('\n');
     }
 
     function formatTypeLine(type, count, required, optional = false) {
@@ -1748,7 +1955,8 @@
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
 
-      const allEntries = parseEntries(rawText);
+      const mergedRaw = mergeWithBaseData(rawText);
+      const allEntries = parseEntries(mergedRaw);
       const byDate = new Map();
       for (const e of allEntries) {
         if (!byDate.has(e.key)) {
@@ -2080,10 +2288,10 @@
 
     function triggerWorkoutAndUpdate(workoutType) {
       const rawInput = document.getElementById('rawInput');
-      const updatedRaw = appendWorkoutToRaw(rawInput.value, workoutType);
-      rawInput.value = updatedRaw;
-      localStorage.setItem('gym_data', updatedRaw);
-      render(updatedRaw, { resetToCurrentPair: true });
+      const updatedIncremental = appendWorkoutToRaw(rawInput.value, workoutType);
+      rawInput.value = updatedIncremental;
+      localStorage.setItem(STORAGE_KEY, updatedIncremental);
+      render(updatedIncremental, { resetToCurrentPair: true });
 
       const shortcutName = `Gym - ${workoutType} day`;
       window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
@@ -2387,20 +2595,33 @@
 
     const params = new URLSearchParams(window.location.search);
     const urlData = params.get('data');
-    let initialData = localStorage.getItem('gym_data') || SAMPLE_DATA;
+
+    const storedIncremental = localStorage.getItem(STORAGE_KEY);
+    const legacyStored = localStorage.getItem(LEGACY_STORAGE_KEY);
+    let initialIncremental = storedIncremental !== null
+      ? extractIncrementalLines(storedIncremental, false)
+      : (legacyStored ? extractIncrementalLines(legacyStored, false) : '');
 
     if (urlData && urlData.trim()) {
-      initialData = urlData.trim();
-      localStorage.setItem('gym_data', initialData);
+      const urlIncremental = extractIncrementalLines(urlData.trim(), true);
+      if (urlIncremental) {
+        const mergedIncremental = extractIncrementalLines(
+          [initialIncremental, urlIncremental].filter(Boolean).join('\n'),
+          false
+        );
+        initialIncremental = mergedIncremental;
+        localStorage.setItem(STORAGE_KEY, initialIncremental);
+      }
     }
 
     const rawInput = document.getElementById('rawInput');
-    rawInput.value = initialData;
-    render(initialData, { resetToCurrentPair: true });
+    rawInput.value = initialIncremental;
+    render(initialIncremental, { resetToCurrentPair: true });
 
     document.getElementById('recalcBtn').addEventListener('click', () => {
-      const val = rawInput.value.trim();
-      localStorage.setItem('gym_data', val);
+      const val = extractIncrementalLines(rawInput.value.trim(), false);
+      rawInput.value = val;
+      localStorage.setItem(STORAGE_KEY, val);
       render(val);
     });
 

@@ -109,6 +109,63 @@
       min-height: 100vh;
     }
 
+    /* Bejelentkezési kártya az oldal előtt */
+    .auth-gate {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      place-items: center;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-card h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+    .auth-card p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+
+    .auth-field { display: flex; flex-direction: column; gap: 6px; }
+    .auth-field label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .auth-field input {
+      width: 100%;
+      background: var(--textarea-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-auth {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--push);
+      cursor: pointer;
+    }
+    .btn-auth:disabled { opacity: 0.6; cursor: wait; }
+
+    .auth-error {
+      color: var(--red);
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-height: 1.1em;
+    }
+
+    .app-shell[hidden] { display: none; }
+
     .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
     .title-group h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
@@ -116,7 +173,6 @@
     .date-pill { background: var(--surface-elevated); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--card-shadow); }
-    .card.is-historical { border: 1.5px solid var(--yellow); }
     .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .hero-card { position: relative; overflow: hidden; background: var(--hero-bg); border: 1px solid var(--hero-border); }
@@ -144,7 +200,6 @@
 
     .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .day-cell { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; color: var(--text); }
-    .day-cell.selected { box-shadow: 0 0 0 2px var(--text); }
     .day-name { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
     .day-dot { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; font-size: 0.78rem; font-weight: 800; }
     .day-type-tag { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; height: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -211,12 +266,6 @@
     .stats-text-val { font-weight: 700; text-align: right; }
     .result-success { color: var(--leg-solid); }
     .result-fail { color: var(--red); }
-    .type-color-push { color: var(--push); }
-    .type-color-pull { color: var(--pull); }
-    .type-color-leg { color: var(--leg-solid); }
-    .delta-pos { color: var(--leg-solid); }
-    .delta-neg { color: var(--red); }
-    .delta-zero { color: var(--muted); }
     .stats-breakdown { display: flex; flex-direction: column; gap: 10px; }
     .stat-type-row { display: flex; flex-direction: column; gap: 5px; }
     .stat-type-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; }
@@ -230,8 +279,7 @@
     .split-list { display: flex; flex-direction: column; gap: 14px; }
     .split-row { display: flex; flex-direction: column; gap: 6px; }
     .split-header { display: flex; justify-content: space-between; font-size: 0.92rem; }
-    .split-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .split-name { font-weight: 700; }
     .split-status { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
     .progress-track { display: grid; gap: 6px; height: 8px; }
     .progress-seg { background: var(--surface-elevated); border-radius: 999px; }
@@ -245,9 +293,6 @@
     details { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; }
     summary { cursor: pointer; font-size: 0.84rem; color: var(--muted); font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
     summary::-webkit-details-marker { display: none; }
-    .field-row { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .field-row label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-    input[type="password"] { width: 100%; background: var(--textarea-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 0.84rem; }
     textarea { width: 100%; min-height: 120px; margin-top: 10px; background: var(--textarea-bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
     .btn-save { margin-top: 8px; width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
 
@@ -257,122 +302,139 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>GYM Napok</h1>
-        <p id="weekRangeLabel">Heti áttekintés</p>
+  <!-- Bejelentkezési kártya (Face ID / Jelszavak app kitöltéshez) -->
+  <section class="auth-gate" id="authGate">
+    <form class="auth-card" id="authForm" autocomplete="on">
+      <h1>GYM Napok</h1>
+      <p>Add meg a GitHub fine-grained tokenedet a repó betöltéséhez és a mentéshez. A token nem kerül elmentésre a kódban vagy a böngészőben.</p>
+      <div class="auth-field">
+        <label for="loginUsername">Felhasználónév</label>
+        <input type="text" id="loginUsername" name="username" value="LiveOldal" autocomplete="username" />
       </div>
-      <div class="date-pill" id="todayLabel"></div>
-    </header>
+      <div class="auth-field">
+        <label for="loginToken">Token (jelszó)</label>
+        <input type="password" id="loginToken" name="password" placeholder="github_pat_..." autocomplete="current-password" required />
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="submit" class="btn-auth" id="authSubmitBtn">Belépés és betöltés</button>
+    </form>
+  </section>
 
-    <div class="card hero-card" id="heroCard">
-      <div class="hero-top">
-        <div class="hero-icon" id="heroIcon">🏋️</div>
-        <div class="hero-info">
-          <div class="hero-tag" id="heroTag">MAI AJÁNLAT</div>
-          <div class="hero-title" id="heroTitle">Betöltés...</div>
-          <div class="hero-sub" id="heroSub"></div>
+  <!-- Fő oldal (csak sikeres belépés után látszik) -->
+  <main class="app-shell" id="appShell" hidden>
+    <div class="container">
+      <header>
+        <div class="title-group">
+          <h1>GYM Napok</h1>
+          <p id="weekRangeLabel">Heti áttekintés</p>
         </div>
-      </div>
-      <button class="btn-accept" id="acceptBtn" style="display:none;"></button>
-      <div class="alt-options-wrap" id="altOptionsWrap" style="display:none;">
-        <div class="alt-options-label">Másik opció választása</div>
-        <div class="alt-options-grid" id="altOptionsGrid"></div>
-      </div>
-    </div>
+        <div class="date-pill" id="todayLabel"></div>
+      </header>
 
-    <div class="card">
-      <div class="section-label">
-        <span>Heti célok</span>
-        <span id="weeklyGoalsSummary">—</span>
-      </div>
-      <div class="split-list" id="splitList"></div>
-      <div class="last-workout-bar">
-        <span>🔙 Utolsó edzés</span>
-        <span class="last-badge" id="lastWorkoutBadge">—</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-label">
-        <span>Heti nézet</span>
-        <span id="weeklyCountBadge">0 / 5 edzés</span>
-      </div>
-      <div class="week-grid" id="weekGrid"></div>
-      <div class="week-inspect-line" id="weekInspectLine"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-label"><span>Havi nézet</span></div>
-      <div class="dual-month-header">
-        <h2 class="dual-month-title left" id="leftMonthTitle">—</h2>
-        <h2 class="dual-month-title right" id="rightMonthTitle">—</h2>
-      </div>
-      <div class="dual-history-grid">
-        <div class="history-day-labels left" id="historyDayLabelsLeft"></div>
-        <div class="month-block-weeks left" id="leftMonthWeeks"></div>
-        <div class="month-block-weeks right" id="rightMonthWeeks"></div>
-        <div class="history-day-labels right" id="historyDayLabelsRight"></div>
-      </div>
-      <div class="dual-month-footer">
-        <span class="dual-month-count left" id="leftMonthCount">—</span>
-        <span class="dual-month-count right" id="rightMonthCount">—</span>
-      </div>
-      <div class="history-bottom">
-        <div class="history-bottom-top">
-          <div class="history-legend">
-            <span class="legend-item"><i class="legend-swatch" style="background:var(--push);"></i>Push</span>
-            <span class="legend-item"><i class="legend-swatch" style="background:var(--pull);"></i>Pull</span>
-            <span class="legend-item"><i class="legend-swatch" style="background:var(--leg);"></i>Leg</span>
-            <span class="legend-item"><i class="legend-swatch" style="background:var(--empty-cell-bg);border:1px solid var(--empty-cell-border);"></i>Rest</span>
-          </div>
-          <div class="month-nav">
-            <button type="button" class="btn-month-nav" id="prevPairBtn">‹</button>
-            <button type="button" class="btn-month-nav" id="nextPairBtn">›</button>
-            <button type="button" class="btn-month-nav" id="todayPairBtn">»</button>
+      <div class="card hero-card" id="heroCard">
+        <div class="hero-top">
+          <div class="hero-icon" id="heroIcon">🏋️</div>
+          <div class="hero-info">
+            <div class="hero-tag" id="heroTag">MAI AJÁNLAT</div>
+            <div class="hero-title" id="heroTitle">Betöltés...</div>
+            <div class="hero-sub" id="heroSub"></div>
           </div>
         </div>
-        <div class="history-inspect-line" id="historyInspectLine"></div>
+        <button class="btn-accept" id="acceptBtn" style="display:none;"></button>
+        <div class="alt-options-wrap" id="altOptionsWrap" style="display:none;">
+          <div class="alt-options-label">Másik opció választása</div>
+          <div class="alt-options-grid" id="altOptionsGrid"></div>
+        </div>
       </div>
-    </div>
 
-    <div class="card" id="statsCard">
-      <div class="section-label">
-        <span>Statisztikák</span>
-        <span id="statsBadge">Heti</span>
+      <div class="card">
+        <div class="section-label">
+          <span>Heti célok</span>
+          <span id="weeklyGoalsSummary">—</span>
+        </div>
+        <div class="split-list" id="splitList"></div>
+        <div class="last-workout-bar">
+          <span>🔙 Utolsó edzés</span>
+          <span class="last-badge" id="lastWorkoutBadge">—</span>
+        </div>
       </div>
-      <div class="stats-tabs" role="tablist">
-        <button type="button" class="stats-tab-btn" data-period="year">ÉVES</button>
-        <button type="button" class="stats-tab-btn" data-period="month">HAVI</button>
-        <button type="button" class="stats-tab-btn active" data-period="week">HETI</button>
-      </div>
-      <div class="stats-text-list" id="statsTextList"></div>
-      <div class="stats-breakdown" id="statsBreakdown"></div>
-    </div>
 
-    <div class="utility-row">
-      <button class="btn-ghost" id="copyBtn">📋 Szöveges kimutatás másolása</button>
-    </div>
-
-    <details>
-      <summary>
-        <span>📝 Repo adatok (adatok.txt)</span>
-        <span>Szerkesztés ▾</span>
-      </summary>
-      <div class="field-row">
-        <label for="tokenInput">GitHub PAT (csak memóriában, mentéshez)</label>
-        <input type="password" id="tokenInput" placeholder="github_pat_... (üresen: csak olvasás)" autocomplete="off" />
+      <div class="card">
+        <div class="section-label">
+          <span>Heti nézet</span>
+          <span id="weeklyCountBadge">0 / 5 edzés</span>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+        <div class="week-inspect-line" id="weekInspectLine"></div>
       </div>
-      <textarea id="rawInput" placeholder="Betöltés a repóból..."></textarea>
-      <button class="btn-save" id="recalcBtn">Mentés a repo-ba</button>
-    </details>
-  </div>
+
+      <div class="card">
+        <div class="section-label"><span>Havi nézet</span></div>
+        <div class="dual-month-header">
+          <h2 class="dual-month-title left" id="leftMonthTitle">—</h2>
+          <h2 class="dual-month-title right" id="rightMonthTitle">—</h2>
+        </div>
+        <div class="dual-history-grid">
+          <div class="history-day-labels left" id="historyDayLabelsLeft"></div>
+          <div class="month-block-weeks left" id="leftMonthWeeks"></div>
+          <div class="month-block-weeks right" id="rightMonthWeeks"></div>
+          <div class="history-day-labels right" id="historyDayLabelsRight"></div>
+        </div>
+        <div class="dual-month-footer">
+          <span class="dual-month-count left" id="leftMonthCount">—</span>
+          <span class="dual-month-count right" id="rightMonthCount">—</span>
+        </div>
+        <div class="history-bottom">
+          <div class="history-bottom-top">
+            <div class="history-legend">
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--push);"></i>Push</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--pull);"></i>Pull</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--leg);"></i>Leg</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--empty-cell-bg);border:1px solid var(--empty-cell-border);"></i>Rest</span>
+            </div>
+            <div class="month-nav">
+              <button type="button" class="btn-month-nav" id="prevPairBtn">‹</button>
+              <button type="button" class="btn-month-nav" id="nextPairBtn">›</button>
+              <button type="button" class="btn-month-nav" id="todayPairBtn">»</button>
+            </div>
+          </div>
+          <div class="history-inspect-line" id="historyInspectLine"></div>
+        </div>
+      </div>
+
+      <div class="card" id="statsCard">
+        <div class="section-label">
+          <span>Statisztikák</span>
+          <span id="statsBadge">Heti</span>
+        </div>
+        <div class="stats-tabs" role="tablist">
+          <button type="button" class="stats-tab-btn" data-period="year">ÉVES</button>
+          <button type="button" class="stats-tab-btn" data-period="month">HAVI</button>
+          <button type="button" class="stats-tab-btn active" data-period="week">HETI</button>
+        </div>
+        <div class="stats-text-list" id="statsTextList"></div>
+        <div class="stats-breakdown" id="statsBreakdown"></div>
+      </div>
+
+      <div class="utility-row">
+        <button class="btn-ghost" id="copyBtn">📋 Szöveges kimutatás másolása</button>
+        <button class="btn-ghost" id="lockBtn">🔒 Kijelentkezés</button>
+      </div>
+
+      <details>
+        <summary>
+          <span>📝 Repo adatok (adatok.txt)</span>
+          <span>Szerkesztés ▾</span>
+        </summary>
+        <textarea id="rawInput" placeholder="Betöltés a repóból..."></textarea>
+        <button class="btn-save" id="recalcBtn">Mentés a repo-ba</button>
+      </details>
+    </div>
+  </main>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const REPO_OWNER = 'LiveOldal';
     const REPO_NAME = 'gym-napok.github.io';
     const REPO_BRANCH = 'main';
     const REPO_FILE_PATH = 'adatok.txt';
@@ -391,6 +453,7 @@
     const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
     const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
 
+    let repoOwner = 'LiveOldal';
     let sessionToken = '';
     let currentFileSha = null;
     let currentRepoText = '';
@@ -479,37 +542,29 @@
     }
 
     async function fetchRepoFile() {
-      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
-      const headers = { Accept: 'application/vnd.github+json' };
-      if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
-
-      const res = await fetch(apiUrl, { cache: 'no-store', headers });
-      if (res.ok) {
-        const json = await res.json();
-        currentFileSha = json.sha || null;
-        return decodeBase64Utf8(json.content || '');
-      }
-
-      if (!sessionToken) {
-        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${REPO_FILE_PATH}?t=${Date.now()}`;
-        const rawRes = await fetch(rawUrl, { cache: 'no-store' });
-        if (rawRes.ok) {
-          return await rawRes.text();
+      const apiUrl = `https://api.github.com/repos/${repoOwner}/${REPO_NAME}/contents/${REPO_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
+      const res = await fetch(apiUrl, {
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${sessionToken}`
         }
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || `Belépési / olvasási hiba (HTTP ${res.status})`);
       }
-      throw new Error(`Repo olvasási hiba (HTTP ${res.status})`);
+      const json = await res.json();
+      currentFileSha = json.sha || null;
+      return decodeBase64Utf8(json.content || '');
     }
 
     async function saveRepoFile(nextText, commitMessage) {
-      if (!sessionToken) {
-        throw new Error('Mentéshez adj meg GitHub PAT-ot a lent lenyitható mezőben.');
-      }
-
       for (let attempt = 0; attempt < 2; attempt++) {
         if (!currentFileSha) {
           await fetchRepoFile();
         }
-        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE_PATH}`;
+        const apiUrl = `https://api.github.com/repos/${repoOwner}/${REPO_NAME}/contents/${REPO_FILE_PATH}`;
         const body = {
           message: commitMessage,
           content: encodeBase64Utf8(nextText),
@@ -626,10 +681,7 @@
         m++; if (m > 11) { m = 0; y++; }
       }
 
-      const plainLines = [
-        `Push: ${pushCount}/2`, `Pull: ${pullCount}/2`, `Leg: ${legCount}/1`,
-        `Utolsó edzés: ${lastWorkoutText}`, symbols.join(' ')
-      ];
+      const plainLines = [`Push: ${pushCount}/2`, `Pull: ${pullCount}/2`, `Leg: ${legCount}/1`, `Utolsó edzés: ${lastWorkoutText}`, symbols.join(' ')];
       return { today, allEntries, byDate, monday, sunday, pushCount, pullCount, legCount, totalWeekWorkouts: weekEntries.length, lastWorkoutText, days, months, todayTypes, recommendation, reason, plainText: plainLines.join('\n') };
     }
 
@@ -820,7 +872,44 @@
       renderStatsView(data);
     }
 
-    document.getElementById('tokenInput').addEventListener('input', (e) => { sessionToken = e.target.value.trim(); });
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+      repoOwner = (document.getElementById('loginUsername').value || 'LiveOldal').trim();
+      sessionToken = document.getElementById('loginToken').value.trim();
+      errEl.textContent = '';
+
+      if (!sessionToken) {
+        errEl.textContent = 'Add meg a tokent a belépéshez.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Ellenőrzés...';
+      try {
+        currentRepoText = await fetchRepoFile();
+        document.getElementById('rawInput').value = currentRepoText;
+        document.getElementById('authGate').hidden = true;
+        document.getElementById('appShell').hidden = false;
+        render(currentRepoText, { resetToCurrentPair: true });
+      } catch (err) {
+        sessionToken = '';
+        errEl.textContent = err.message || 'Sikertelen belépés.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Belépés és betöltés';
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      sessionToken = '';
+      currentFileSha = null;
+      document.getElementById('loginToken').value = '';
+      document.getElementById('appShell').hidden = true;
+      document.getElementById('authGate').hidden = false;
+    });
+
     document.querySelectorAll('.stats-tab-btn').forEach(btn => btn.addEventListener('click', () => {
       activeStatsPeriod = btn.getAttribute('data-period');
       document.querySelectorAll('.stats-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
@@ -848,18 +937,6 @@
         setActionButtonsDisabled(false);
       }
     };
-
-    (async () => {
-      try {
-        currentRepoText = await fetchRepoFile();
-        document.getElementById('rawInput').value = currentRepoText;
-        render(currentRepoText, { resetToCurrentPair: true });
-      } catch (err) {
-        document.getElementById('heroTitle').textContent = 'Betöltési hiba';
-        document.getElementById('heroSub').textContent = err.message;
-        showToast(err.message, true);
-      }
-    })();
   </script>
 </body>
 </html>

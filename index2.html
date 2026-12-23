@@ -822,7 +822,7 @@
           currentRepoIncremental = savedIncremental;
           document.getElementById('rawInput').value = savedIncremental;
           render(savedIncremental, { preserveSelectionKey: meta.dateKey });
-          showToast(cmd.action === 'delete' ? 'Sor törölve a repo-ból' : `Frissítve: ${cmd.type} day`);
+          showToast(cmd.action === 'delete' ? 'Edzés törölve' : `Frissítve: ${cmd.type} day`);
         } catch (err) {
           renderHistoryInspectLine(el, meta);
           showToast(err.message || 'Mentési hiba', true);

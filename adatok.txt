@@ -180,3 +180,4 @@ Gym data
 2026. dec. 16. - pull day
 2026. dec. 18. - push day
 2026. dec. 20. - pull day
+2026. dec. 23. - push day

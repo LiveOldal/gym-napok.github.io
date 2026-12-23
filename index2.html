@@ -222,8 +222,12 @@
     .btn-month-nav { width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text); font-size: 1rem; font-weight: 700; line-height: 1; display: grid; place-items: center; cursor: pointer; transition: transform 0.1s ease, opacity 0.15s ease; }
     .btn-month-nav:active:not(:disabled) { transform: scale(0.94); }
     .btn-month-nav:disabled { opacity: 0.35; cursor: default; }
-    .history-inspect-line { font-size: 0.8rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .history-inspect-line { font-size: 0.8rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 22px; }
     .history-inspect-line:empty { display: none; }
+    .history-inspect-main { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .history-inspect-editable { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; border-radius: 6px; padding: 1px 4px; margin: -1px -4px; }
+    .history-inspect-editable:hover { background: var(--surface-elevated); }
+    .history-inspect-input { width: 92px; padding: 2px 7px; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--text); background: var(--textarea-bg); border: 1.5px solid var(--done); border-radius: 8px; outline: none; }
     .history-inspect-rel { color: var(--muted); font-weight: 600; flex-shrink: 0; margin-left: auto; }
 
     .stats-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -639,6 +643,7 @@
     let activeStatsPeriod = 'week';
     let lastAnalyzedData = null;
     let selectedHistoryDateKey = null;
+    let selectedInspectMeta = null;
 
     const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -682,11 +687,156 @@
       }
       return diffDays === 1 ? '1 nap múlva' : `${diffDays} nap múlva`;
     }
-    function renderHistoryInspectLine(el, infoText, relText) {
-      if (!infoText) { el.innerHTML = ''; return; }
-      const relHtml = relText ? `<span class="history-inspect-rel">${relText}</span>` : '';
-      el.innerHTML = `<span>${infoText}</span>${relHtml}`;
+    function formatNoteLineForDate(dateObj, workoutType) {
+      return `${dateObj.getFullYear()}. ${SHORT_MONTHS_HU[dateObj.getMonth()]} ${dateObj.getDate()}. - ${workoutType} day`;
     }
+    function formatTodayNoteLine(workoutType, dateObj = new Date()) {
+      return formatNoteLineForDate(dateObj, workoutType);
+    }
+
+    function parseEditableDayCommand(rawValue) {
+      const cleaned = (rawValue || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (cleaned === 'rest' || cleaned === 'rest day') return { action: 'delete' };
+      const m = cleaned.match(/^(push|pull|leg)(?:\s+day)?$/);
+      if (m) return { action: 'set', type: m[1] };
+      return null;
+    }
+
+    function applyDayEditToIncremental(incrementalText, targetKey, command) {
+      const baseEntries = parseEntries(BASE_DATA);
+      const baseForKey = baseEntries.filter(e => e.key === targetKey);
+      const lines = (incrementalText || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const kept = [];
+      const matchingIndices = [];
+      for (const line of lines) {
+        const parsed = parseLine(line);
+        if (parsed && parsed.key === targetKey) {
+          matchingIndices.push(kept.length);
+        }
+        kept.push(line);
+      }
+
+      const targetDate = parseDateKey(targetKey);
+      if (!targetDate) return { text: incrementalText, error: 'Érvénytelen dátum.' };
+
+      if (command.action === 'delete') {
+        if (matchingIndices.length === 0) {
+          if (baseForKey.length > 0) {
+            return { error: 'Az alapadatok (BASE_DATA) sorai innen nem törölhetők.' };
+          }
+          return { text: kept.join('\n'), changed: false };
+        }
+        const filtered = kept.filter((_, idx) => !matchingIndices.includes(idx));
+        return { text: filtered.join('\n'), changed: true };
+      }
+
+      const newLine = formatNoteLineForDate(targetDate, command.type);
+      if (matchingIndices.length > 0) {
+        kept[matchingIndices[0]] = newLine;
+        return { text: kept.join('\n'), changed: true };
+      }
+
+      return { text: [...kept, newLine].join('\n'), changed: true };
+    }
+
+    function renderHistoryInspectLine(el, meta) {
+      if (!meta || !meta.datePrefix) {
+        el.innerHTML = '';
+        return;
+      }
+      const relHtml = meta.relText ? `<span class="history-inspect-rel">${meta.relText}</span>` : '';
+      el.innerHTML = `
+        <span class="history-inspect-main">
+          <span>${meta.datePrefix} • </span>
+          <span class="history-inspect-editable" id="historyInspectEditable" title="Kattints a szerkesztéshez">${meta.statusLabel}</span>
+        </span>
+        ${relHtml}
+      `;
+      const editableEl = document.getElementById('historyInspectEditable');
+      if (editableEl) {
+        editableEl.addEventListener('click', () => startInspectInlineEdit(el, meta));
+      }
+    }
+
+    function startInspectInlineEdit(el, meta) {
+      if (isSaving) return;
+      const relHtml = meta.relText ? `<span class="history-inspect-rel">${meta.relText}</span>` : '';
+      el.innerHTML = `
+        <span class="history-inspect-main">
+          <span>${meta.datePrefix} • </span>
+          <input type="text" class="history-inspect-input" id="historyInspectInput" value="${meta.editableSeed}" aria-label="Nap típusa" />
+        </span>
+        ${relHtml}
+      `;
+
+      const input = document.getElementById('historyInspectInput');
+      if (!input) return;
+      input.focus();
+      input.select();
+
+      let finalized = false;
+      const restore = () => {
+        if (finalized) return;
+        finalized = true;
+        renderHistoryInspectLine(el, meta);
+      };
+
+      const commit = async () => {
+        if (finalized) return;
+        finalized = true;
+        const cmd = parseEditableDayCommand(input.value);
+        if (!cmd) {
+          renderHistoryInspectLine(el, meta);
+          return;
+        }
+
+        const editResult = applyDayEditToIncremental(currentRepoIncremental, meta.dateKey, cmd);
+        if (editResult.error) {
+          renderHistoryInspectLine(el, meta);
+          showToast(editResult.error, true);
+          return;
+        }
+        if (!editResult.changed) {
+          renderHistoryInspectLine(el, meta);
+          return;
+        }
+
+        isSaving = true;
+        setActionsDisabled(true);
+        try {
+          const commitMsg = cmd.action === 'delete'
+            ? `Remove workout on ${meta.dateKey}`
+            : `Update ${meta.dateKey} to ${cmd.type} day`;
+          const savedIncremental = await saveRepoIncremental(editResult.text, commitMsg);
+          currentRepoIncremental = savedIncremental;
+          document.getElementById('rawInput').value = savedIncremental;
+          render(savedIncremental, { preserveSelectionKey: meta.dateKey });
+          showToast(cmd.action === 'delete' ? 'Sor törölve a repo-ból' : `Frissítve: ${cmd.type} day`);
+        } catch (err) {
+          renderHistoryInspectLine(el, meta);
+          showToast(err.message || 'Mentési hiba', true);
+        } finally {
+          isSaving = false;
+          setActionsDisabled(false);
+        }
+      };
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          restore();
+        }
+      });
+      input.addEventListener('blur', restore);
+    }
+
     function monthKey(year, month) { return `${year}-${String(month + 1).padStart(2, '0')}`; }
     function formatMonthLabel(year, month, currentYear) {
       const monthName = FULL_MONTHS_HU[month];
@@ -759,9 +909,6 @@
     function getPrevMonthObj(year, month) {
       if (month === 0) return { year: year - 1, month: 11 };
       return { year, month: month - 1 };
-    }
-    function formatTodayNoteLine(workoutType, dateObj = new Date()) {
-      return `${dateObj.getFullYear()}. ${SHORT_MONTHS_HU[dateObj.getMonth()]} ${dateObj.getDate()}. - ${workoutType} day`;
     }
     function appendWorkoutToRaw(rawText, workoutType) {
       const todayLine = formatTodayNoteLine(workoutType, new Date());
@@ -1213,18 +1360,32 @@
         const startCls = week.startInMonth ? '' : 'out-month';
         const tilesHtml = week.days.map(d => {
           const classes = ['h-tile'];
-          let infoText = '', relText = '', interactive = true;
+          let datePrefix = '', statusLabel = '', editableSeed = '', relText = '', interactive = true;
           if (!d.inTargetMonth) { classes.push('t-out-month'); interactive = false; }
           else {
-            const dStr = formatFullDayDate(d.date, d.dayIdx);
+            datePrefix = formatFullDayDate(d.date, d.dayIdx);
             const kind = getDayVisualKind(d.types);
             relText = formatRelativeDayLabel(d.date, today);
-            if (kind) { classes.push(`t-${kind}`); if (d.isToday) classes.push('t-today-trained'); infoText = `${dStr} • ${formatWorkoutsPhrase(d.types)}`; }
-            else if (d.isToday) { classes.push('t-today-empty'); infoText = `${dStr} • Ma`; }
-            else if (d.isFuture) { classes.push('t-future'); infoText = `${dStr} • Hátralévő nap`; }
-            else infoText = `${dStr} • Rest day`;
+            if (kind) {
+              classes.push(`t-${kind}`);
+              if (d.isToday) classes.push('t-today-trained');
+              statusLabel = formatWorkoutsPhrase(d.types);
+              editableSeed = d.types[0] ? `${d.types[0]} day` : 'rest day';
+            } else if (d.isToday) {
+              classes.push('t-today-empty');
+              statusLabel = 'Ma';
+              editableSeed = 'rest day';
+            } else if (d.isFuture) {
+              classes.push('t-future');
+              statusLabel = 'Hátralévő nap';
+              editableSeed = 'rest day';
+            } else {
+              statusLabel = 'Rest day';
+              editableSeed = 'rest day';
+            }
           }
-          return `<button type="button" class="${classes.join(' ')}" data-date="${d.key}" data-info="${infoText}" data-rel="${relText}" data-interactive="${interactive}" aria-label="${infoText || 'Másik hónap napja'}"></button>`;
+          const ariaLabel = interactive ? `${datePrefix} • ${statusLabel}` : 'Másik hónap napja';
+          return `<button type="button" class="${classes.join(' ')}" data-date="${d.key}" data-prefix="${datePrefix}" data-status="${statusLabel}" data-seed="${editableSeed}" data-rel="${relText}" data-interactive="${interactive}" aria-label="${ariaLabel}"></button>`;
         }).join('');
         return `<div class="history-week-col"><span class="week-start-num ${startCls}">${week.startDayNum}</span><div class="week-tiles-grid">${tilesHtml}</div></div>`;
       }).join('');
@@ -1237,8 +1398,12 @@
       const leftWeeksEl = document.getElementById('leftMonthWeeks'), rightWeeksEl = document.getElementById('rightMonthWeeks');
       const prevBtn = document.getElementById('prevPairBtn'), nextBtn = document.getElementById('nextPairBtn'), todayPairBtn = document.getElementById('todayPairBtn');
       const inspectEl = document.getElementById('historyInspectLine');
-      renderHistoryInspectLine(inspectEl, '', '');
-      if (availableMonths.length < 2) { prevBtn.disabled = nextBtn.disabled = todayPairBtn.disabled = true; return; }
+      if (availableMonths.length < 2) {
+        selectedInspectMeta = null;
+        renderHistoryInspectLine(inspectEl, null);
+        prevBtn.disabled = nextBtn.disabled = todayPairBtn.disabled = true;
+        return;
+      }
       rightMonthIndex = Math.max(1, Math.min(availableMonths.length - 1, rightMonthIndex));
       const latestRightIndex = availableMonths.length - 1;
       const leftMonth = availableMonths[rightMonthIndex - 1], rightMonth = availableMonths[rightMonthIndex];
@@ -1254,23 +1419,52 @@
       dayLabelsLeftEl.innerHTML = labelsHtml; dayLabelsRightEl.innerHTML = labelsHtml;
       leftWeeksEl.innerHTML = buildMonthWeeksHtml(leftMonth, data.byDate, data.today);
       rightWeeksEl.innerHTML = buildMonthWeeksHtml(rightMonth, data.byDate, data.today);
-      document.querySelectorAll('#leftMonthWeeks .h-tile[data-interactive="true"], #rightMonthWeeks .h-tile[data-interactive="true"]').forEach(tile => {
+
+      const tiles = Array.from(document.querySelectorAll('#leftMonthWeeks .h-tile[data-interactive="true"], #rightMonthWeeks .h-tile[data-interactive="true"]'));
+      let matchedMeta = null;
+      tiles.forEach(tile => {
+        const k = tile.getAttribute('data-date');
+        if (selectedHistoryDateKey && k === selectedHistoryDateKey) {
+          tile.classList.add('selected');
+          matchedMeta = {
+            dateKey: k,
+            datePrefix: tile.getAttribute('data-prefix') || '',
+            statusLabel: tile.getAttribute('data-status') || '',
+            editableSeed: tile.getAttribute('data-seed') || 'rest day',
+            relText: tile.getAttribute('data-rel') || ''
+          };
+        }
         tile.addEventListener('click', () => {
           document.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
           tile.classList.add('selected');
           selectedHistoryDateKey = tile.getAttribute('data-date') || null;
-          renderHistoryInspectLine(inspectEl, tile.getAttribute('data-info') || '', tile.getAttribute('data-rel') || '');
+          selectedInspectMeta = {
+            dateKey: selectedHistoryDateKey,
+            datePrefix: tile.getAttribute('data-prefix') || '',
+            statusLabel: tile.getAttribute('data-status') || '',
+            editableSeed: tile.getAttribute('data-seed') || 'rest day',
+            relText: tile.getAttribute('data-rel') || ''
+          };
+          renderHistoryInspectLine(inspectEl, selectedInspectMeta);
           renderStatsView(lastAnalyzedData);
         });
       });
+      selectedInspectMeta = matchedMeta;
+      renderHistoryInspectLine(inspectEl, selectedInspectMeta);
     }
 
     function render(incrementalText, options = {}) {
       const prevRightKey = availableMonths[rightMonthIndex]?.key;
       const data = analyze(incrementalText);
       lastAnalyzedData = data; latestPlainText = data.plainText; availableMonths = data.months;
-      if (options.resetToCurrentPair || !prevRightKey) { rightMonthIndex = Math.max(1, availableMonths.length - 1); selectedHistoryDateKey = null; }
-      else { const foundIdx = availableMonths.findIndex(m => m.key === prevRightKey); rightMonthIndex = foundIdx >= 1 ? foundIdx : Math.max(1, availableMonths.length - 1); }
+      if (options.resetToCurrentPair || !prevRightKey) {
+        rightMonthIndex = Math.max(1, availableMonths.length - 1);
+        selectedHistoryDateKey = options.preserveSelectionKey || null;
+      } else {
+        const foundIdx = availableMonths.findIndex(m => m.key === prevRightKey);
+        rightMonthIndex = foundIdx >= 1 ? foundIdx : Math.max(1, availableMonths.length - 1);
+        if (options.preserveSelectionKey) selectedHistoryDateKey = options.preserveSelectionKey;
+      }
 
       document.getElementById('todayLabel').textContent = formatHeaderTodayLabel(data.today);
       const mStr = data.monday.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });

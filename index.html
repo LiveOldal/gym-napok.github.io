@@ -3,148 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GYM Napok</title>
+  <title>Bejelentkezés</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" id="themeColorMeta" content="#090a0f" />
+  <meta name="theme-color" content="#090a0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" id="appleStatusBarMeta" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GYM Napok" />
   <style>
     :root {
       color-scheme: light dark;
       --bg: #f4f6fb;
       --surface: #ffffff;
-      --surface-elevated: #eef2f7;
       --border: rgba(15, 23, 42, 0.1);
       --text: #0f172a;
       --muted: #475569;
-      --dim: #94a3b8;
-      --card-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-      --hero-bg: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
-      --hero-border: rgba(15, 23, 42, 0.12);
-      --textarea-bg: #f8fafc;
-      --today-bg: rgba(15, 23, 42, 0.04);
-      --today-border: #0f172a;
-      --today-dot-border: rgba(15, 23, 42, 0.5);
-      --rest-dot-bg: rgba(15, 23, 42, 0.05);
-      --empty-cell-bg: rgba(15, 23, 42, 0.06);
-      --empty-cell-border: rgba(15, 23, 42, 0.12);
-      --future-cell-bg: rgba(15, 23, 42, 0.025);
-      --future-cell-border: rgba(15, 23, 42, 0.16);
-      --out-month-bg: rgba(15, 23, 42, 0.02);
-      --out-month-border: rgba(15, 23, 42, 0.09);
-      --glow-1: rgba(29, 78, 216, 0.12);
-      --glow-2: rgba(14, 165, 233, 0.12);
-      --push: #1d4ed8;
-      --push-glow: rgba(29, 78, 216, 0.24);
-      --pull: #0ea5e9;
-      --pull-glow: rgba(14, 165, 233, 0.24);
-      --leg: linear-gradient(135deg, #0d9488 0%, #059669 100%);
-      --leg-solid: #059669;
-      --leg-glow: rgba(5, 150, 105, 0.25);
-      --multi: #dc2626;
-      --multi-glow: rgba(220, 38, 38, 0.26);
-      --done: #0284c7;
-      --done-glow: rgba(2, 132, 199, 0.22);
-      --rest-accent: #0d9488;
-      --rest-glow: rgba(13, 148, 136, 0.2);
-      --yellow: #eab308;
+      --input-bg: #f8fafc;
+      --accent: #1d4ed8;
       --red: #dc2626;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     }
-
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #090a0f;
         --surface: #13151d;
-        --surface-elevated: #1a1d28;
         --border: rgba(255, 255, 255, 0.08);
         --text: #f8fafc;
         --muted: #94a3b8;
-        --dim: #475569;
-        --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-        --hero-bg: linear-gradient(145deg, #171b26 0%, #11131b 100%);
-        --hero-border: rgba(255, 255, 255, 0.12);
-        --textarea-bg: #0b0c12;
-        --today-bg: rgba(255, 255, 255, 0.06);
-        --today-border: #ffffff;
-        --today-dot-border: rgba(255, 255, 255, 0.55);
-        --rest-dot-bg: rgba(255, 255, 255, 0.04);
-        --empty-cell-bg: rgba(255, 255, 255, 0.06);
-        --empty-cell-border: rgba(255, 255, 255, 0.12);
-        --future-cell-bg: rgba(255, 255, 255, 0.025);
-        --future-cell-border: rgba(255, 255, 255, 0.18);
-        --out-month-bg: rgba(255, 255, 255, 0.02);
-        --out-month-border: rgba(255, 255, 255, 0.1);
-        --glow-1: rgba(37, 99, 235, 0.16);
-        --glow-2: rgba(56, 189, 248, 0.13);
-        --push: #2563eb;
-        --push-glow: rgba(37, 99, 235, 0.28);
-        --pull: #38bdf8;
-        --pull-glow: rgba(56, 189, 248, 0.26);
-        --leg: linear-gradient(135deg, #14b8a6 0%, #10b981 100%);
-        --leg-solid: #10b981;
-        --leg-glow: rgba(16, 185, 129, 0.28);
-        --multi: #f45b5b;
-        --multi-glow: rgba(244, 91, 91, 0.28);
-        --done: #38bdf8;
-        --done-glow: rgba(56, 189, 248, 0.24);
-        --rest-accent: #14b8a6;
-        --rest-glow: rgba(20, 184, 166, 0.22);
-        --yellow: #facc15;
+        --input-bg: #0b0c12;
+        --accent: #2563eb;
         --red: #ef4444;
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
       }
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
-      padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 32px);
-      background:
-        radial-gradient(circle at 15% -10%, var(--glow-1), transparent 45%),
-        radial-gradient(circle at 90% 10%, var(--glow-2), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
       min-height: 100vh;
-    }
-
-    /* Bejelentkezési kártya az oldal előtt */
-    .auth-gate {
-      min-height: calc(100vh - 64px);
+      padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px);
       display: grid;
       place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
     }
-
-    .auth-card {
+    .card {
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 24px;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
-    .auth-card h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
-    .auth-card p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
-
-    .auth-field { display: flex; flex-direction: column; gap: 6px; }
-    .auth-field label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
-    .auth-field input {
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { margin: -6px 0 2px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+    .sr-user { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    input[type="password"] {
       width: 100%;
-      background: var(--textarea-bg);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 13px 14px;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
     }
-
-    .btn-auth {
+    .btn {
       width: 100%;
       border: none;
       border-radius: 14px;
@@ -152,791 +79,67 @@
       font-size: 0.98rem;
       font-weight: 700;
       color: #fff;
-      background: var(--push);
+      background: var(--accent);
       cursor: pointer;
     }
-    .btn-auth:disabled { opacity: 0.6; cursor: wait; }
-
-    .auth-error {
-      color: var(--red);
-      font-size: 0.84rem;
-      font-weight: 700;
-      min-height: 1.1em;
-    }
-
-    .app-shell[hidden] { display: none; }
-
-    .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
-    .title-group h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-    .title-group p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
-    .date-pill { background: var(--surface-elevated); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--card-shadow); }
-    .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-
-    .hero-card { position: relative; overflow: hidden; background: var(--hero-bg); border: 1px solid var(--hero-border); }
-    .hero-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top right, var(--hero-glow, var(--push-glow)), transparent 65%); pointer-events: none; }
-    .hero-top { display: flex; align-items: center; gap: 14px; position: relative; }
-    .hero-icon { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; font-size: 1.55rem; background: var(--surface-elevated); border: 1px solid var(--border); flex-shrink: 0; }
-    .hero-info { flex: 1; }
-    .hero-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hero-accent, var(--push)); }
-    .hero-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 0; text-transform: capitalize; }
-    .hero-sub { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; }
-
-    .btn-accept { margin-top: 16px; width: 100%; border: none; border-radius: 14px; padding: 15px 18px; font-size: 0.98rem; font-weight: 700; color: #fff; background: var(--hero-bg-btn, var(--push)); box-shadow: 0 8px 20px var(--hero-glow, var(--push-glow)); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; }
-    .btn-accept:disabled { opacity: 0.6; cursor: wait; }
-
-    .alt-options-wrap { margin-top: 10px; position: relative; }
-    .alt-options-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 7px; text-align: center; }
-    .alt-options-grid { display: grid; gap: 8px; }
-    .alt-options-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .alt-options-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .btn-alt { border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text); border-radius: 11px; padding: 9px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
-    .btn-alt:disabled { opacity: 0.6; cursor: wait; }
-    .btn-alt.alt-push { border-color: rgba(37, 99, 235, 0.35); color: var(--push); }
-    .btn-alt.alt-pull { border-color: rgba(56, 189, 248, 0.35); color: var(--pull); }
-    .btn-alt.alt-leg  { border-color: rgba(16, 185, 129, 0.35); color: var(--leg-solid); }
-
-    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .day-cell { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; color: var(--text); }
-    .day-name { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
-    .day-dot { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; font-size: 0.78rem; font-weight: 800; }
-    .day-type-tag { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; height: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .day-cell.trained.type-push .day-dot, .day-cell.trained-today.type-push .day-dot { background: var(--push); color: #fff; }
-    .day-cell.trained.type-pull .day-dot, .day-cell.trained-today.type-pull .day-dot { background: var(--pull); color: #fff; }
-    .day-cell.trained.type-leg .day-dot, .day-cell.trained-today.type-leg .day-dot { background: var(--leg); color: #fff; }
-    .day-cell.trained.type-multi .day-dot, .day-cell.trained-today.type-multi .day-dot { background: var(--multi); color: #fff; }
-    .day-cell.trained-today { border: 1.5px solid var(--done); box-shadow: 0 0 16px var(--done-glow); }
-    .day-cell.today { border: 1.5px solid var(--today-border); background: var(--today-bg); }
-    .day-cell.today .day-dot { border: 1.5px dashed var(--today-dot-border); }
-    .day-cell.rest { opacity: 0.65; }
-    .day-cell.rest .day-dot { background: var(--rest-dot-bg); color: var(--dim); }
-    .day-cell.future { opacity: 0.55; }
-    .day-cell.future .day-dot { background: transparent; border: 1px solid var(--border); color: var(--dim); }
-    .week-inspect-line { margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: var(--text); }
-    .week-inspect-line:empty { display: none; }
-
-    .dual-month-header, .dual-history-grid, .dual-month-footer { display: grid; grid-template-columns: 20px 1fr 14px 1fr 20px; align-items: center; }
-    .dual-month-header { margin-bottom: 12px; }
-    .dual-month-title { font-size: 0.92rem; font-weight: 800; text-transform: capitalize; margin: 0; text-align: center; }
-    .dual-month-title.left, .month-block-weeks.left, .dual-month-count.left { grid-column: 2; }
-    .dual-month-title.right, .month-block-weeks.right, .dual-month-count.right { grid-column: 4; }
-    .history-day-labels { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; height: 100%; padding-top: 15px; }
-    .history-day-labels.left { grid-column: 1; }
-    .history-day-labels.right { grid-column: 5; }
-    .history-day-label { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
-    .history-day-labels.right .history-day-label { text-align: right; }
-    .month-block-weeks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; min-width: 0; }
-    .dual-month-footer { margin-top: 8px; }
-    .dual-month-count { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-align: center; }
-    .history-week-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .week-start-num { font-size: 0.58rem; font-weight: 700; color: var(--muted); text-align: center; line-height: 12px; height: 12px; }
-    .week-start-num.out-month { opacity: 0.45; }
-    .week-tiles-grid { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 3px; }
-    .h-tile { width: 100%; aspect-ratio: 1 / 1; border-radius: 5px; background: var(--empty-cell-bg); border: 1px solid var(--empty-cell-border); padding: 0; cursor: pointer; }
-    .h-tile.t-push { background: var(--push); border-color: transparent; }
-    .h-tile.t-pull { background: var(--pull); border-color: transparent; }
-    .h-tile.t-leg { background: var(--leg); border-color: transparent; }
-    .h-tile.t-multi { background: var(--multi); border-color: transparent; }
-    .h-tile.t-future { background: var(--future-cell-bg); border: 1.5px solid var(--future-cell-border); }
-    .h-tile.t-out-month { background: var(--out-month-bg); border: 1px dashed var(--out-month-border); opacity: 0.55; cursor: default; }
-    .h-tile.t-today-empty { background: var(--future-cell-bg); border: 2px solid var(--today-border); }
-    .h-tile.t-today-trained { box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 1.5px var(--done); }
-    .h-tile.selected { transform: scale(1.08); box-shadow: 0 0 0 2px var(--text); z-index: 1; }
-
-    .history-bottom { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-    .history-bottom-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .history-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-    .month-nav { display: flex; align-items: center; gap: 6px; }
-    .btn-month-nav { width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text); font-size: 1rem; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
-    .btn-month-nav:disabled { opacity: 0.35; cursor: default; }
-    .history-inspect-line { font-size: 0.8rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-    .history-inspect-line:empty { display: none; }
-    .history-inspect-rel { color: var(--muted); font-weight: 600; margin-left: auto; }
-
-    .stats-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 13px; padding: 3px; margin-bottom: 14px; }
-    .stats-tab-btn { border: none; background: transparent; color: var(--muted); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
-    .stats-tab-btn.active { background: var(--surface); color: var(--text); }
-    .stats-text-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .stats-text-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.88rem; }
-    .stats-text-label { color: var(--muted); font-weight: 600; }
-    .stats-text-val { font-weight: 700; text-align: right; }
-    .result-success { color: var(--leg-solid); }
-    .result-fail { color: var(--red); }
-    .stats-breakdown { display: flex; flex-direction: column; gap: 10px; }
-    .stat-type-row { display: flex; flex-direction: column; gap: 5px; }
-    .stat-type-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; }
-    .stat-type-meta { font-size: 0.78rem; color: var(--muted); }
-    .stat-bar-track { height: 7px; background: var(--surface-elevated); border-radius: 999px; overflow: hidden; }
-    .stat-bar-fill { height: 100%; border-radius: 999px; }
-    .stat-bar-fill.push { background: var(--push); }
-    .stat-bar-fill.pull { background: var(--pull); }
-    .stat-bar-fill.leg { background: var(--leg); }
-
-    .split-list { display: flex; flex-direction: column; gap: 14px; }
-    .split-row { display: flex; flex-direction: column; gap: 6px; }
-    .split-header { display: flex; justify-content: space-between; font-size: 0.92rem; }
-    .split-name { font-weight: 700; }
-    .split-status { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    .progress-track { display: grid; gap: 6px; height: 8px; }
-    .progress-seg { background: var(--surface-elevated); border-radius: 999px; }
-    .progress-seg.filled-yellow { background: var(--yellow); }
-    .progress-seg.filled-green { background: var(--leg); }
-    .last-workout-bar { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.85rem; }
-    .last-badge { background: var(--surface-elevated); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
-
-    .utility-row { display: flex; gap: 10px; }
-    .btn-ghost { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 14px; padding: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    details { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; }
-    summary { cursor: pointer; font-size: 0.84rem; color: var(--muted); font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
-    summary::-webkit-details-marker { display: none; }
-    textarea { width: 100%; min-height: 120px; margin-top: 10px; background: var(--textarea-bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
-    .btn-save { margin-top: 8px; width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
-
-    .toast { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 22px); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--rest-accent); color: #fff; font-weight: 700; font-size: 0.85rem; padding: 9px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.2s ease; max-width: 90vw; text-align: center; }
-    .toast.error { background: var(--red); }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .error { min-height: 1.1em; font-size: 0.84rem; font-weight: 700; color: var(--red); }
   </style>
 </head>
 <body>
-  <!-- Bejelentkezési kártya (Face ID / Jelszavak app kitöltéshez) -->
-  <section class="auth-gate" id="authGate">
-    <form class="auth-card" id="authForm" autocomplete="on">
-      <h1>GYM Napok</h1>
-      <p>Add meg a GitHub fine-grained tokenedet a repó betöltéséhez és a mentéshez. A token nem kerül elmentésre a kódban vagy a böngészőben.</p>
-      <div class="auth-field">
-        <label for="loginUsername">Felhasználónév</label>
-        <input type="text" id="loginUsername" name="username" value="LiveOldal" autocomplete="username" />
-      </div>
-      <div class="auth-field">
-        <label for="loginToken">Token (jelszó)</label>
-        <input type="password" id="loginToken" name="password" placeholder="github_pat_..." autocomplete="current-password" required />
-      </div>
-      <div class="auth-error" id="authError"></div>
-      <button type="submit" class="btn-auth" id="authSubmitBtn">Belépés és betöltés</button>
-    </form>
-  </section>
-
-  <!-- Fő oldal (csak sikeres belépés után látszik) -->
-  <main class="app-shell" id="appShell" hidden>
-    <div class="container">
-      <header>
-        <div class="title-group">
-          <h1>GYM Napok</h1>
-          <p id="weekRangeLabel">Heti áttekintés</p>
-        </div>
-        <div class="date-pill" id="todayLabel"></div>
-      </header>
-
-      <div class="card hero-card" id="heroCard">
-        <div class="hero-top">
-          <div class="hero-icon" id="heroIcon">🏋️</div>
-          <div class="hero-info">
-            <div class="hero-tag" id="heroTag">MAI AJÁNLAT</div>
-            <div class="hero-title" id="heroTitle">Betöltés...</div>
-            <div class="hero-sub" id="heroSub"></div>
-          </div>
-        </div>
-        <button class="btn-accept" id="acceptBtn" style="display:none;"></button>
-        <div class="alt-options-wrap" id="altOptionsWrap" style="display:none;">
-          <div class="alt-options-label">Másik opció választása</div>
-          <div class="alt-options-grid" id="altOptionsGrid"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-label">
-          <span>Heti célok</span>
-          <span id="weeklyGoalsSummary">—</span>
-        </div>
-        <div class="split-list" id="splitList"></div>
-        <div class="last-workout-bar">
-          <span>🔙 Utolsó edzés</span>
-          <span class="last-badge" id="lastWorkoutBadge">—</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-label">
-          <span>Heti nézet</span>
-          <span id="weeklyCountBadge">0 / 5 edzés</span>
-        </div>
-        <div class="week-grid" id="weekGrid"></div>
-        <div class="week-inspect-line" id="weekInspectLine"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-label"><span>Havi nézet</span></div>
-        <div class="dual-month-header">
-          <h2 class="dual-month-title left" id="leftMonthTitle">—</h2>
-          <h2 class="dual-month-title right" id="rightMonthTitle">—</h2>
-        </div>
-        <div class="dual-history-grid">
-          <div class="history-day-labels left" id="historyDayLabelsLeft"></div>
-          <div class="month-block-weeks left" id="leftMonthWeeks"></div>
-          <div class="month-block-weeks right" id="rightMonthWeeks"></div>
-          <div class="history-day-labels right" id="historyDayLabelsRight"></div>
-        </div>
-        <div class="dual-month-footer">
-          <span class="dual-month-count left" id="leftMonthCount">—</span>
-          <span class="dual-month-count right" id="rightMonthCount">—</span>
-        </div>
-        <div class="history-bottom">
-          <div class="history-bottom-top">
-            <div class="history-legend">
-              <span class="legend-item"><i class="legend-swatch" style="background:var(--push);"></i>Push</span>
-              <span class="legend-item"><i class="legend-swatch" style="background:var(--pull);"></i>Pull</span>
-              <span class="legend-item"><i class="legend-swatch" style="background:var(--leg);"></i>Leg</span>
-              <span class="legend-item"><i class="legend-swatch" style="background:var(--empty-cell-bg);border:1px solid var(--empty-cell-border);"></i>Rest</span>
-            </div>
-            <div class="month-nav">
-              <button type="button" class="btn-month-nav" id="prevPairBtn">‹</button>
-              <button type="button" class="btn-month-nav" id="nextPairBtn">›</button>
-              <button type="button" class="btn-month-nav" id="todayPairBtn">»</button>
-            </div>
-          </div>
-          <div class="history-inspect-line" id="historyInspectLine"></div>
-        </div>
-      </div>
-
-      <div class="card" id="statsCard">
-        <div class="section-label">
-          <span>Statisztikák</span>
-          <span id="statsBadge">Heti</span>
-        </div>
-        <div class="stats-tabs" role="tablist">
-          <button type="button" class="stats-tab-btn" data-period="year">ÉVES</button>
-          <button type="button" class="stats-tab-btn" data-period="month">HAVI</button>
-          <button type="button" class="stats-tab-btn active" data-period="week">HETI</button>
-        </div>
-        <div class="stats-text-list" id="statsTextList"></div>
-        <div class="stats-breakdown" id="statsBreakdown"></div>
-      </div>
-
-      <div class="utility-row">
-        <button class="btn-ghost" id="copyBtn">📋 Szöveges kimutatás másolása</button>
-        <button class="btn-ghost" id="lockBtn">🔒 Kijelentkezés</button>
-      </div>
-
-      <details>
-        <summary>
-          <span>📝 Repo adatok (adatok.txt)</span>
-          <span>Szerkesztés ▾</span>
-        </summary>
-        <textarea id="rawInput" placeholder="Betöltés a repóból..."></textarea>
-        <button class="btn-save" id="recalcBtn">Mentés a repo-ba</button>
-      </details>
-    </div>
-  </main>
-
-  <div class="toast" id="toast"></div>
+  <form class="card" id="loginForm" autocomplete="on">
+    <h1>Bejelentkezés</h1>
+    <div class="subtitle">GYM Napok</div>
+    <input class="sr-user" type="text" name="username" value="LiveOldal" autocomplete="username" tabindex="-1" aria-hidden="true" />
+    <label for="tokenInput">Token</label>
+    <input id="tokenInput" name="password" type="password" placeholder="github_pat_..." autocomplete="current-password" required />
+    <div class="error" id="errorMsg"></div>
+    <button class="btn" id="submitBtn" type="submit">Betöltés</button>
+  </form>
 
   <script>
+    const REPO_OWNER = 'LiveOldal';
     const REPO_NAME = 'gym-napok.github.io';
     const REPO_BRANCH = 'main';
     const REPO_FILE_PATH = 'adatok.txt';
+    const SESSION_KEY = 'gym_repo_token';
 
-    const MONTHS_HU = {
-      'jan': 0, 'január': 0, 'feb': 1, 'febr': 1, 'február': 1, 'már': 2, 'márc': 2, 'március': 2,
-      'ápr': 3, 'április': 3, 'máj': 4, 'május': 4, 'jún': 5, 'június': 5, 'júl': 6, 'július': 6,
-      'aug': 7, 'augusztus': 7, 'sze': 8, 'szept': 8, 'szeptember': 8, 'okt': 9, 'október': 9,
-      'nov': 10, 'november': 10, 'dec': 11, 'december': 11
-    };
-    const SHORT_MONTHS_HU = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
-    const CAP_SHORT_MONTHS_HU = ['Jan.', 'Febr.', 'Márc.', 'Ápr.', 'Máj.', 'Jún.', 'Júl.', 'Aug.', 'Szept.', 'Okt.', 'Nov.', 'Dec.'];
-    const FULL_MONTHS_HU = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
-    const DAY_NAMES = ['H', 'K', 'Sz', 'Cs', 'P', 'Sz', 'V'];
-    const MED_DAY_NAMES = ['Hét', 'Kedd', 'Szer', 'Csüt', 'Pén', 'Szom', 'Vas'];
-    const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
-    const ALL_WORKOUT_TYPES = ['push', 'pull', 'leg'];
-
-    let repoOwner = 'LiveOldal';
-    let sessionToken = '';
-    let currentFileSha = null;
-    let currentRepoText = '';
-    let isSaving = false;
-    let latestPlainText = '';
-    let availableMonths = [];
-    let rightMonthIndex = 0;
-    let activeStatsPeriod = 'week';
-    let lastAnalyzedData = null;
-    let selectedHistoryDateKey = null;
-
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.toggle('error', isError);
-      toast.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
-    }
-
-    function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
-    function dateKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-    function parseDateKey(k) { if (!k) return null; const p = k.split('-').map(Number); return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]) : null; }
-    function getMondayOfWeek(d) { const c = startOfDay(d); const day = c.getDay(); c.setDate(c.getDate() + (day === 0 ? -6 : 1 - day)); return c; }
-    function monthKey(y, m) { return `${y}-${String(m + 1).padStart(2, '0')}`; }
-    function getPrevMonthObj(y, m) { return m === 0 ? { year: y - 1, month: 11 } : { year: y, month: m - 1 }; }
-    function capitalizeFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
-
-    function formatRelativeDayLabel(targetDate, today) {
-      const diff = Math.round((startOfDay(targetDate) - startOfDay(today)) / 86400000);
-      if (diff === 0) return '';
-      if (diff < 0) return Math.abs(diff) === 1 ? '1 napja' : `${Math.abs(diff)} napja`;
-      return diff === 1 ? '1 nap múlva' : `${diff} nap múlva`;
-    }
-
-    function formatFullDayDate(dateObj, dayIdx) {
-      return `${SHORT_MONTHS_HU[dateObj.getMonth()]} ${dateObj.getDate()}., ${FULL_DAY_NAMES[dayIdx]}`;
-    }
-
-    function formatWorkoutsPhrase(types) {
-      if (!types || !types.length) return '';
-      if (types.length === 1) return `${capitalizeFirst(types[0])} day`;
-      return `${capitalizeFirst(types.slice(0, -1).join(', '))} és ${types[types.length - 1]} day`;
-    }
-
-    function parseLine(line) {
-      const m = line.trim().match(/^(\d{4})\.\s*([a-záéíóöőúüű]+)\.?\s*(\d{1,2})\.?\s*[-–—]\s*(push|pull|leg)\s*day/i);
-      if (!m) return null;
-      const monthIdx = MONTHS_HU[m[2].toLowerCase()];
-      if (monthIdx === undefined) return null;
-      const date = new Date(parseInt(m[1], 10), monthIdx, parseInt(m[3], 10));
-      return { date, key: dateKey(date), type: m[4].toLowerCase(), rawLine: line.trim() };
-    }
-
-    function parseEntries(rawText) {
-      const entries = [];
-      for (const line of (rawText || '').split(/\r?\n/)) {
-        const t = line.trim();
-        if (!t || /^gym\s*data$/i.test(t) || t.includes('ÚJ HÉT')) continue;
-        const p = parseLine(t);
-        if (p) entries.push(p);
-      }
-      entries.sort((a, b) => a.date - b.date);
-      return entries;
-    }
-
-    function appendWorkoutToText(rawText, workoutType) {
-      const now = new Date();
-      const line = `${now.getFullYear()}. ${SHORT_MONTHS_HU[now.getMonth()]} ${now.getDate()}. - ${workoutType} day`;
-      const trimmed = (rawText || '').trim();
-      return trimmed ? `${trimmed}\n${line}` : `Gym data\n${line}`;
-    }
-
-    function encodeBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (const b of bytes) bin += String.fromCharCode(b);
-      return btoa(bin);
-    }
-
-    function decodeBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function fetchRepoFile() {
-      const apiUrl = `https://api.github.com/repos/${repoOwner}/${REPO_NAME}/contents/${REPO_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
-      const res = await fetch(apiUrl, {
-        cache: 'no-store',
-        headers: {
-          Accept: 'application/vnd.github+json',
-          Authorization: `Bearer ${sessionToken}`
-        }
-      });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.message || `Belépési / olvasási hiba (HTTP ${res.status})`);
-      }
-      const json = await res.json();
-      currentFileSha = json.sha || null;
-      return decodeBase64Utf8(json.content || '');
-    }
-
-    async function saveRepoFile(nextText, commitMessage) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        if (!currentFileSha) {
-          await fetchRepoFile();
-        }
-        const apiUrl = `https://api.github.com/repos/${repoOwner}/${REPO_NAME}/contents/${REPO_FILE_PATH}`;
-        const body = {
-          message: commitMessage,
-          content: encodeBase64Utf8(nextText),
-          branch: REPO_BRANCH
-        };
-        if (currentFileSha) body.sha = currentFileSha;
-
-        const res = await fetch(apiUrl, {
-          method: 'PUT',
-          headers: {
-            Accept: 'application/vnd.github+json',
-            Authorization: `Bearer ${sessionToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (res.status === 409 && attempt === 0) {
-          currentFileSha = null;
-          continue;
-        }
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson.message || `Mentési hiba (HTTP ${res.status})`);
-        }
-        const savedJson = await res.json();
-        currentFileSha = savedJson.content?.sha || null;
-        return;
-      }
-    }
-
-    function analyze(rawText) {
-      const today = startOfDay(new Date());
-      const todayKey = dateKey(today);
-      const monday = getMondayOfWeek(today);
-      const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-
-      const allEntries = parseEntries(rawText);
-      const byDate = new Map();
-      for (const e of allEntries) {
-        if (!byDate.has(e.key)) byDate.set(e.key, []);
-        byDate.get(e.key).push(e.type);
-      }
-
-      const weekEntries = allEntries.filter(e => e.date >= monday && e.date <= sunday);
-      const pushCount = weekEntries.filter(e => e.type === 'push').length;
-      const pullCount = weekEntries.filter(e => e.type === 'pull').length;
-      const legCount = weekEntries.filter(e => e.type === 'leg').length;
-
-      const pastOrToday = allEntries.filter(e => e.date <= today);
-      let lastWorkoutText = 'Nincs adat';
-      if (pastOrToday.length) {
-        const last = pastOrToday[pastOrToday.length - 1];
-        const diff = Math.round((today - last.date) / 86400000);
-        lastWorkoutText = `${last.type} day • ${diff === 0 ? 'ma' : diff === 1 ? 'tegnap' : `${diff} napja`}`;
-      }
-
-      const days = [];
-      const symbols = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday); d.setDate(monday.getDate() + i);
-        const k = dateKey(d);
-        const types = byDate.get(k) || [];
-        const has = types.length > 0;
-        const kind = !has ? null : types.length > 1 ? 'multi' : types[0];
-        let state = 'future', symbol = '❔', infoText = `${formatFullDayDate(d, i)} • Hátralévő nap`;
-        if (k === todayKey) {
-          state = has ? 'trained-today' : 'today';
-          symbol = has ? (types.length > 1 ? '🟥' : '🔷') : '◻️';
-          infoText = has ? `${formatFullDayDate(d, i)} • ${formatWorkoutsPhrase(types)}` : `${formatFullDayDate(d, i)} • Ma`;
-        } else if (d < today) {
-          state = has ? 'trained' : 'rest';
-          symbol = has ? (types.length > 1 ? '🟥' : '🟦') : '__';
-          infoText = has ? `${formatFullDayDate(d, i)} • ${formatWorkoutsPhrase(types)}` : `${formatFullDayDate(d, i)} • Rest day`;
-        }
-        symbols.push(symbol);
-        days.push({ label: DAY_NAMES[i], dayNum: d.getDate(), state, types, kind, shortTag: types.length > 1 ? 'MULTI' : (types[0] || ''), infoText });
-      }
-
-      const todayTypes = byDate.get(todayKey) || [];
-      let recommendation = null, reason = '';
-      if (!todayTypes.length) {
-        const y1 = new Date(today); y1.setDate(today.getDate() - 1);
-        const y2 = new Date(today); y2.setDate(today.getDate() - 2);
-        const y1t = (byDate.get(dateKey(y1)) || []).slice(-1)[0] || null;
-        const y2t = (byDate.get(dateKey(y2)) || []).slice(-1)[0] || null;
-        const totalDone = Math.min(pushCount, 2) + Math.min(pullCount, 2) + Math.min(legCount, 1);
-        if (y1t && y2t) { recommendation = 'rest'; reason = '2 egymást követő edzésnap után regeneráció javasolt.'; }
-        else if (totalDone >= 5) { recommendation = 'rest'; reason = 'Már megvan az összes (5/5) heti edzésed!'; }
-        else {
-          const needed = [];
-          if (pushCount < 2) needed.push('push');
-          if (pullCount < 2) needed.push('pull');
-          const allowed = needed.filter(t => t !== y1t);
-          if (allowed.length === 1) { recommendation = allowed[0]; reason = 'Következő szükséges típus.'; }
-          else if (allowed.length > 1) {
-            recommendation = allowed.sort((a, b) => {
-              const ta = ([...pastOrToday].reverse().find(e => e.type === a)?.date.getTime()) ?? -Infinity;
-              const tb = ([...pastOrToday].reverse().find(e => e.type === b)?.date.getTime()) ?? -Infinity;
-              return ta - tb;
-            })[0];
-            reason = 'A legrégebben edzett, még hiányzó szükséges típus.';
-          } else if (legCount < 1 && y1t !== 'leg') { recommendation = 'leg'; reason = 'Opcionális lábnap.'; }
-          else { recommendation = 'rest'; reason = 'Ma pihenő javasolt.'; }
-        }
-      }
-
-      const months = [];
-      const firstDate = allEntries[0]?.date || today;
-      const startM = getPrevMonthObj(firstDate.getFullYear(), firstDate.getMonth());
-      let y = startM.year, m = startM.month;
-      while (y < today.getFullYear() || (y === today.getFullYear() && m <= today.getMonth())) {
-        months.push({ year: y, month: m, key: monthKey(y, m) });
-        m++; if (m > 11) { m = 0; y++; }
-      }
-
-      const plainLines = [`Push: ${pushCount}/2`, `Pull: ${pullCount}/2`, `Leg: ${legCount}/1`, `Utolsó edzés: ${lastWorkoutText}`, symbols.join(' ')];
-      return { today, allEntries, byDate, monday, sunday, pushCount, pullCount, legCount, totalWeekWorkouts: weekEntries.length, lastWorkoutText, days, months, todayTypes, recommendation, reason, plainText: plainLines.join('\n') };
-    }
-
-    function buildFixedSixWeeks(year, month, byDate, today) {
-      const todayKey = dateKey(today);
-      const startMonday = getMondayOfWeek(new Date(year, month, 1));
-      const weeks = [];
-      for (let w = 0; w < 6; w++) {
-        const weekMonday = new Date(startMonday); weekMonday.setDate(startMonday.getDate() + w * 7);
-        const days = [];
-        for (let d = 0; d < 7; d++) {
-          const dayDate = new Date(weekMonday); dayDate.setDate(weekMonday.getDate() + d);
-          const k = dateKey(dayDate);
-          const inTargetMonth = dayDate.getMonth() === month && dayDate.getFullYear() === year;
-          days.push({ date: dayDate, key: k, inTargetMonth, dayIdx: d, types: byDate.get(k) || [], isToday: k === todayKey, isFuture: dayDate > today });
-        }
-        weeks.push({ startDayNum: weekMonday.getDate(), startInMonth: weekMonday.getMonth() === month && weekMonday.getFullYear() === year, days });
-      }
-      return weeks;
-    }
-
-    function renderDualMonthHistory(data) {
-      const inspectEl = document.getElementById('historyInspectLine');
-      inspectEl.innerHTML = '';
-      if (availableMonths.length < 2) return;
-      rightMonthIndex = Math.max(1, Math.min(availableMonths.length - 1, rightMonthIndex));
-      const left = availableMonths[rightMonthIndex - 1], right = availableMonths[rightMonthIndex];
-      const curYear = data.today.getFullYear();
-
-      document.getElementById('leftMonthTitle').textContent = left.year === curYear ? FULL_MONTHS_HU[left.month] : `${left.year}. ${FULL_MONTHS_HU[left.month]}`;
-      document.getElementById('rightMonthTitle').textContent = right.year === curYear ? FULL_MONTHS_HU[right.month] : `${right.year}. ${FULL_MONTHS_HU[right.month]}`;
-      document.getElementById('leftMonthCount').textContent = `${data.allEntries.filter(e => e.date.getFullYear() === left.year && e.date.getMonth() === left.month).length} edzés`;
-      document.getElementById('rightMonthCount').textContent = `${data.allEntries.filter(e => e.date.getFullYear() === right.year && e.date.getMonth() === right.month).length} edzés`;
-
-      const labelsHtml = DAY_NAMES.map(n => `<span class="history-day-label">${n}</span>`).join('');
-      document.getElementById('historyDayLabelsLeft').innerHTML = labelsHtml;
-      document.getElementById('historyDayLabelsRight').innerHTML = labelsHtml;
-
-      const buildBlock = (mObj) => buildFixedSixWeeks(mObj.year, mObj.month, data.byDate, data.today).map(week => {
-        const tiles = week.days.map(d => {
-          if (!d.inTargetMonth) return `<button type="button" class="h-tile t-out-month" data-interactive="false"></button>`;
-          const dStr = formatFullDayDate(d.date, d.dayIdx);
-          const rel = formatRelativeDayLabel(d.date, data.today);
-          const kind = !d.types.length ? null : d.types.length > 1 ? 'multi' : d.types[0];
-          const cls = ['h-tile'];
-          let info = `${dStr} • Rest day`;
-          if (kind) { cls.push(`t-${kind}`); if (d.isToday) cls.push('t-today-trained'); info = `${dStr} • ${formatWorkoutsPhrase(d.types)}`; }
-          else if (d.isToday) { cls.push('t-today-empty'); info = `${dStr} • Ma`; }
-          else if (d.isFuture) { cls.push('t-future'); info = `${dStr} • Hátralévő nap`; }
-          return `<button type="button" class="${cls.join(' ')}" data-date="${d.key}" data-info="${info}" data-rel="${rel}" data-interactive="true"></button>`;
-        }).join('');
-        return `<div class="history-week-col"><span class="week-start-num ${week.startInMonth ? '' : 'out-month'}">${week.startDayNum}</span><div class="week-tiles-grid">${tiles}</div></div>`;
-      }).join('');
-
-      document.getElementById('leftMonthWeeks').innerHTML = buildBlock(left);
-      document.getElementById('rightMonthWeeks').innerHTML = buildBlock(right);
-
-      document.querySelectorAll('.h-tile[data-interactive="true"]').forEach(tile => {
-        tile.addEventListener('click', () => {
-          document.querySelectorAll('.h-tile.selected').forEach(el => el.classList.remove('selected'));
-          tile.classList.add('selected');
-          selectedHistoryDateKey = tile.getAttribute('data-date');
-          const info = tile.getAttribute('data-info') || '';
-          const rel = tile.getAttribute('data-rel') || '';
-          inspectEl.innerHTML = info ? `<span>${info}</span>${rel ? `<span class="history-inspect-rel">${rel}</span>` : ''}` : '';
-          renderStatsView(lastAnalyzedData);
-        });
-      });
-
-      document.getElementById('prevPairBtn').disabled = rightMonthIndex <= 1;
-      document.getElementById('nextPairBtn').disabled = rightMonthIndex >= availableMonths.length - 1;
-      document.getElementById('todayPairBtn').disabled = rightMonthIndex >= availableMonths.length - 1;
-    }
-
-    function renderStatsView(data) {
-      if (!data) return;
-      const refDate = parseDateKey(selectedHistoryDateKey) || data.today;
-      let filtered = data.allEntries;
-      if (activeStatsPeriod === 'week') {
-        const mon = getMondayOfWeek(refDate), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-        filtered = data.allEntries.filter(e => e.date >= mon && e.date <= sun);
-      } else if (activeStatsPeriod === 'month') {
-        filtered = data.allEntries.filter(e => e.date.getFullYear() === refDate.getFullYear() && e.date.getMonth() === refDate.getMonth());
-      } else {
-        filtered = data.allEntries.filter(e => e.date.getFullYear() === refDate.getFullYear());
-      }
-      const push = filtered.filter(e => e.type === 'push').length;
-      const pull = filtered.filter(e => e.type === 'pull').length;
-      const leg = filtered.filter(e => e.type === 'leg').length;
-      const total = filtered.length;
-      document.getElementById('statsBadge').textContent = activeStatsPeriod === 'year' ? 'Éves' : activeStatsPeriod === 'month' ? 'Havi' : 'Heti';
-      document.getElementById('statsTextList').innerHTML = `
-        <div class="stats-text-row"><span class="stats-text-label">Edzések száma:</span><span class="stats-text-val">${total}</span></div>
-        ${activeStatsPeriod === 'week' ? `<div class="stats-text-row"><span class="stats-text-label">Eredmény:</span><span class="stats-text-val ${push >= 2 && pull >= 2 ? 'result-success' : 'result-fail'}">${push >= 2 && pull >= 2 ? 'Sikeres' : 'Sikertelen'}</span></div>` : ''}
-      `;
-      document.getElementById('statsBreakdown').innerHTML = [
-        ['push', 'Push day', push], ['pull', 'Pull day', pull], ['leg', 'Leg day', leg]
-      ].map(([k, lbl, c]) => {
-        const pct = total ? Math.round((c / total) * 100) : 0;
-        return `<div class="stat-type-row"><div class="stat-type-head"><span>${lbl}</span><span class="stat-type-meta">${c} db (${pct}%)</span></div><div class="stat-bar-track"><div class="stat-bar-fill ${k}" style="width:${pct}%;"></div></div></div>`;
-      }).join('');
-    }
-
-    function setActionButtonsDisabled(disabled) {
-      document.querySelectorAll('.btn-accept, .btn-alt, #recalcBtn').forEach(b => { b.disabled = disabled; });
-    }
-
-    async function handleSaveWorkout(workoutType) {
-      if (isSaving) return;
-      isSaving = true;
-      setActionButtonsDisabled(true);
-      try {
-        const nextText = appendWorkoutToText(currentRepoText, workoutType);
-        await saveRepoFile(nextText, `Add ${workoutType} day`);
-        currentRepoText = nextText;
-        document.getElementById('rawInput').value = nextText;
-        render(nextText, { resetToCurrentPair: true });
-        showToast(`Mentve a repo-ba: ${workoutType} day`);
-      } catch (err) {
-        showToast(err.message || 'Mentési hiba', true);
-      } finally {
-        isSaving = false;
-        setActionButtonsDisabled(false);
-      }
-    }
-
-    function render(rawText, options = {}) {
-      const data = analyze(rawText);
-      lastAnalyzedData = data;
-      latestPlainText = data.plainText;
-      availableMonths = data.months;
-      if (options.resetToCurrentPair) { rightMonthIndex = Math.max(1, availableMonths.length - 1); selectedHistoryDateKey = null; }
-
-      document.getElementById('todayLabel').textContent = `${CAP_SHORT_MONTHS_HU[data.today.getMonth()]} ${data.today.getDate()}., ${MED_DAY_NAMES[data.today.getDay() === 0 ? 6 : data.today.getDay() - 1]}`;
-      document.getElementById('weeklyCountBadge').textContent = `${data.totalWeekWorkouts} / 5 edzés`;
-      document.getElementById('lastWorkoutBadge').textContent = data.lastWorkoutText;
-
-      const heroCard = document.getElementById('heroCard');
-      const acceptBtn = document.getElementById('acceptBtn');
-      const altWrap = document.getElementById('altOptionsWrap');
-      const altGrid = document.getElementById('altOptionsGrid');
-      altWrap.style.display = 'none'; altGrid.innerHTML = '';
-
-      if (data.todayTypes.length) {
-        heroCard.style.setProperty('--hero-accent', 'var(--done)');
-        document.getElementById('heroIcon').textContent = '✅';
-        document.getElementById('heroTag').textContent = 'MAI EDZÉS PIPÁLVA';
-        document.getElementById('heroTitle').textContent = `${formatWorkoutsPhrase(data.todayTypes)} kész`;
-        document.getElementById('heroSub').textContent = 'A mai napra már rögzítetted az edzést.';
-        acceptBtn.style.display = 'none';
-      } else if (data.recommendation === 'rest') {
-        heroCard.style.setProperty('--hero-accent', 'var(--rest-accent)');
-        document.getElementById('heroIcon').textContent = '🔋';
-        document.getElementById('heroTag').textContent = 'MAI AJÁNLAT';
-        document.getElementById('heroTitle').textContent = 'Rest day';
-        document.getElementById('heroSub').textContent = data.reason;
-        acceptBtn.style.display = 'none';
-        altWrap.style.display = 'block'; altGrid.className = 'alt-options-grid cols-3';
-        ALL_WORKOUT_TYPES.forEach(t => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = `btn-alt alt-${t}`; b.textContent = `${t} day`;
-          b.onclick = () => handleSaveWorkout(t); altGrid.appendChild(b);
-        });
-      } else {
-        const rec = data.recommendation;
-        heroCard.style.setProperty('--hero-accent', rec === 'push' ? 'var(--push)' : rec === 'pull' ? 'var(--pull)' : 'var(--leg-solid)');
-        heroCard.style.setProperty('--hero-bg-btn', rec === 'leg' ? 'var(--leg)' : `var(--${rec})`);
-        document.getElementById('heroIcon').textContent = rec === 'push' ? '💪' : rec === 'pull' ? '🦍' : '🦵';
-        document.getElementById('heroTag').textContent = 'MAI AJÁNLAT';
-        document.getElementById('heroTitle').textContent = `${rec} day`;
-        document.getElementById('heroSub').textContent = data.reason;
-        acceptBtn.style.display = 'flex';
-        acceptBtn.textContent = `▶ Mentés a repo-ba (${rec} day)`;
-        acceptBtn.onclick = () => handleSaveWorkout(rec);
-        altWrap.style.display = 'block'; altGrid.className = 'alt-options-grid cols-2';
-        ALL_WORKOUT_TYPES.filter(t => t !== rec).forEach(t => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = `btn-alt alt-${t}`; b.textContent = `${t} day`;
-          b.onclick = () => handleSaveWorkout(t); altGrid.appendChild(b);
-        });
-      }
-
-      const splitRow = (name, c, target, opt = false) => `<div class="split-row"><div class="split-header"><span class="split-name">${name}</span><span class="split-status">${c >= target ? `${c} kész` : opt ? '1 opcionális' : `${c} kész, ${target - c} szükséges`}</span></div><div class="progress-track" style="grid-template-columns:repeat(${Math.max(target, c)},1fr);">${Array.from({ length: Math.max(target, c) }, (_, i) => `<div class="progress-seg ${i < c ? (c >= target ? 'filled-green' : 'filled-yellow') : ''}"></div>`).join('')}</div></div>`;
-      document.getElementById('splitList').innerHTML = splitRow('Push day', data.pushCount, 2) + splitRow('Pull day', data.pullCount, 2) + splitRow('Leg day', data.legCount, 1, true);
-
-      document.getElementById('weekGrid').innerHTML = data.days.map(d => `<button type="button" class="day-cell ${d.state} ${d.kind ? `type-${d.kind}` : ''}" data-info="${d.infoText}"><span class="day-name">${d.label}</span><div class="day-dot">${d.types.length > 1 ? d.types.length : (d.state.includes('trained') ? '✓' : d.state === 'rest' ? '—' : d.dayNum)}</div><span class="day-type-tag">${d.shortTag}</span></button>`).join('');
-      document.querySelectorAll('.day-cell').forEach(c => c.onclick = () => { document.getElementById('weekInspectLine').textContent = c.getAttribute('data-info') || ''; });
-
-      renderDualMonthHistory(data);
-      renderStatsView(data);
-    }
-
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById('authError');
-      const btn = document.getElementById('authSubmitBtn');
-      repoOwner = (document.getElementById('loginUsername').value || 'LiveOldal').trim();
-      sessionToken = document.getElementById('loginToken').value.trim();
+      const token = document.getElementById('tokenInput').value.trim();
+      const errEl = document.getElementById('errorMsg');
+      const btn = document.getElementById('submitBtn');
       errEl.textContent = '';
 
-      if (!sessionToken) {
-        errEl.textContent = 'Add meg a tokent a belépéshez.';
+      if (!token) {
+        errEl.textContent = 'Add meg a tokent.';
         return;
       }
 
       btn.disabled = true;
       btn.textContent = 'Ellenőrzés...';
+
       try {
-        currentRepoText = await fetchRepoFile();
-        document.getElementById('rawInput').value = currentRepoText;
-        document.getElementById('authGate').hidden = true;
-        document.getElementById('appShell').hidden = false;
-        render(currentRepoText, { resetToCurrentPair: true });
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
+        const res = await fetch(url, {
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`
+          }
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || `Sikertelen belépés (HTTP ${res.status})`);
+        }
+        sessionStorage.setItem(SESSION_KEY, token);
+        window.location.replace('./index2.html');
       } catch (err) {
-        sessionToken = '';
         errEl.textContent = err.message || 'Sikertelen belépés.';
-      } finally {
         btn.disabled = false;
-        btn.textContent = 'Belépés és betöltés';
+        btn.textContent = 'Betöltés';
       }
     });
-
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      sessionToken = '';
-      currentFileSha = null;
-      document.getElementById('loginToken').value = '';
-      document.getElementById('appShell').hidden = true;
-      document.getElementById('authGate').hidden = false;
-    });
-
-    document.querySelectorAll('.stats-tab-btn').forEach(btn => btn.addEventListener('click', () => {
-      activeStatsPeriod = btn.getAttribute('data-period');
-      document.querySelectorAll('.stats-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      renderStatsView(lastAnalyzedData);
-    }));
-    document.getElementById('prevPairBtn').onclick = () => { if (rightMonthIndex > 1) { rightMonthIndex--; selectedHistoryDateKey = null; renderDualMonthHistory(lastAnalyzedData); renderStatsView(lastAnalyzedData); } };
-    document.getElementById('nextPairBtn').onclick = () => { if (rightMonthIndex < availableMonths.length - 1) { rightMonthIndex++; selectedHistoryDateKey = null; renderDualMonthHistory(lastAnalyzedData); renderStatsView(lastAnalyzedData); } };
-    document.getElementById('todayPairBtn').onclick = () => { rightMonthIndex = Math.max(1, availableMonths.length - 1); selectedHistoryDateKey = null; renderDualMonthHistory(lastAnalyzedData); renderStatsView(lastAnalyzedData); };
-    document.getElementById('copyBtn').onclick = async () => { await navigator.clipboard.writeText(latestPlainText); showToast('Másolva a vágólapra!'); };
-
-    document.getElementById('recalcBtn').onclick = async () => {
-      if (isSaving) return;
-      isSaving = true;
-      setActionButtonsDisabled(true);
-      try {
-        const nextText = document.getElementById('rawInput').value.trim();
-        await saveRepoFile(nextText, 'Update adatok.txt');
-        currentRepoText = nextText;
-        render(nextText, { resetToCurrentPair: true });
-        showToast('adatok.txt frissítve a repo-ban');
-      } catch (err) {
-        showToast(err.message || 'Mentési hiba', true);
-      } finally {
-        isSaving = false;
-        setActionButtonsDisabled(false);
-      }
-    };
   </script>
 </body>
 </html>

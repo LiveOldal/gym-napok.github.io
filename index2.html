@@ -1088,6 +1088,47 @@
         return `<div class="stats-text-row"><span class="type-color-${type}">${capitalizeFirst(type)} day</span><span class="stats-text-val">${valText}</span></div>`;
       }).join('');
     }
+    function evaluateMonthSuccess(allEntries, year, month) {
+      const monthEntries = allEntries.filter(e => e.date.getFullYear() === year && e.date.getMonth() === month);
+      if (monthEntries.length === 0) return null;
+
+      const weekMondays = new Map();
+      for (const e of monthEntries) {
+        const monday = getMondayOfWeek(e.date);
+        const k = dateKey(monday);
+        if (!weekMondays.has(k)) weekMondays.set(k, monday);
+      }
+
+      let successWeeks = 0;
+      let failWeeks = 0;
+      for (const monday of weekMondays.values()) {
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        const weekEntries = allEntries.filter(e => e.date >= monday && e.date <= sunday);
+        const push = weekEntries.filter(e => e.type === 'push').length;
+        const pull = weekEntries.filter(e => e.type === 'pull').length;
+        if (push >= 2 && pull >= 2) successWeeks += 1;
+        else failWeeks += 1;
+      }
+
+      return successWeeks > failWeeks;
+    }
+    function evaluateYearSuccess(allEntries, year) {
+      let successMonths = 0;
+      let failMonths = 0;
+      let evaluatedMonths = 0;
+
+      for (let m = 0; m < 12; m++) {
+        const res = evaluateMonthSuccess(allEntries, year, m);
+        if (res === null) continue;
+        evaluatedMonths += 1;
+        if (res) successMonths += 1;
+        else failMonths += 1;
+      }
+
+      if (evaluatedMonths === 0) return null;
+      return successMonths > failMonths;
+    }
     function buildPeriodStats(period, allEntries, refDate, today) {
       const year = refDate.getFullYear(), month = refDate.getMonth();
       const monday = getMondayOfWeek(refDate), sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
@@ -1112,9 +1153,15 @@
       const pull = filtered.filter(e => e.type === 'pull').length;
       const leg  = filtered.filter(e => e.type === 'leg').length;
       const yearExtremes = period === 'year' ? buildYearMonthExtremes(filtered, year, today) : { mostActiveMonth: null, mostPassiveMonth: null };
+
+      let periodSuccessful = null;
+      if (period === 'week') periodSuccessful = push >= 2 && pull >= 2;
+      else if (period === 'month') periodSuccessful = evaluateMonthSuccess(allEntries, year, month);
+      else if (period === 'year') periodSuccessful = evaluateYearSuccess(allEntries, year);
+
       return {
         totalWorkouts: filtered.length,
-        weekSuccessful: period === 'week' ? (push >= 2 && pull >= 2) : null,
+        periodSuccessful,
         mostFrequentTypeHtml: getExtremeTypesHtml({ push, pull, leg }, 'most'),
         rarestTypeHtml: getExtremeTypesHtml({ push, pull, leg }, 'least'),
         mostActiveDay, leastActiveDay,
@@ -1298,9 +1345,10 @@
         <div class="stats-text-row"><span class="stats-text-label">Leggyakoribb edzéstípus:</span><span class="stats-text-val">${st.mostFrequentTypeHtml}</span></div>
         <div class="stats-text-row"><span class="stats-text-label">Legritkább edzéstípus:</span><span class="stats-text-val">${st.rarestTypeHtml}</span></div>
       `;
-      if (activeStatsPeriod === 'week') {
-        rowsHtml += `<div class="stats-text-row"><span class="stats-text-label">Eredmény:</span><span class="stats-text-val">${st.weekSuccessful ? '<span class="result-success">Sikeres</span>' : '<span class="result-fail">Sikertelen</span>'}</span></div>`;
-      }
+      let resultHtml = '—';
+      if (st.periodSuccessful === true) resultHtml = '<span class="result-success">Sikeres</span>';
+      else if (st.periodSuccessful === false) resultHtml = '<span class="result-fail">Sikertelen</span>';
+      rowsHtml += `<div class="stats-text-row"><span class="stats-text-label">Eredmény:</span><span class="stats-text-val">${resultHtml}</span></div>`;
       if (activeStatsPeriod === 'month' || activeStatsPeriod === 'year') {
         rowsHtml += `
           <div class="stats-text-row"><span class="stats-text-label">Legaktívabb nap:</span><span class="stats-text-val">${st.mostActiveDay}</span></div>

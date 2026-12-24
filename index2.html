@@ -733,7 +733,7 @@
       if (command.action === 'delete') {
         if (matchingIndices.length === 0) {
           if (baseForKey.length > 0) {
-            return { error: 'Az alapadatok (BASE_DATA) sorai innen nem törölhetők.' };
+            return { error: 'Az adat írásvédett' };
           }
           return { text: kept.join('\n'), changed: false };
         }
@@ -1401,7 +1401,7 @@
         currentRepoIncremental = savedIncremental;
         document.getElementById('rawInput').value = savedIncremental;
         render(savedIncremental, { resetToCurrentPair: true });
-        showToast(`Mentve a repo-ba: ${workoutType} day`);
+        showToast(`${workoutType} day mentve`);
       } catch (err) {
         showToast(err.message || 'Mentési hiba', true);
       } finally {
@@ -1623,7 +1623,7 @@
         currentRepoIncremental = savedIncremental;
         rawInput.value = savedIncremental;
         render(savedIncremental);
-        showToast('adatok.txt frissítve a repo-ban');
+        showToast('Az adatok frissítve lettek');
       } catch (err) {
         showToast(err.message || 'Mentési hiba', true);
       } finally {

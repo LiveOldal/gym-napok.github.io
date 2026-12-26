@@ -162,7 +162,7 @@
 <body>
   <div class="widget-frame" id="widgetFrame" aria-live="polite">
     <div class="widget-header">
-      <span class="header-summary" id="headerSummary">0 kész, 4 szüks, 0 hát</span>
+      <span class="header-summary" id="headerSummary">0 KÉSZ, 4 SZÜKS, 0 HÁT</span>
       <span class="status-dot" id="statusDot"></span>
     </div>
     <div id="rowsContainer" style="display:contents;">
@@ -235,7 +235,7 @@
       const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
       const neededRequired = Math.max(0, 4 - doneRequired);
       const daysLeft = getRemainingDaysInWeekIncludingToday(today);
-      return `${doneRequired} kész, ${neededRequired} szüks, ${daysLeft} hát`;
+      return `${doneRequired} KÉSZ, ${neededRequired} SZÜKS, ${daysLeft} HÁT`;
     }
 
     function getDayNameHu(dateObj) {

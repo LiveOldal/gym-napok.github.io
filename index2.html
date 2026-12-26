@@ -1074,7 +1074,7 @@
       const diff = currentCount - prevCount;
       if (diff > 0) return `<span class="delta-pos">+${diff}</span> <span class="delta-unit">nap</span>`;
       if (diff < 0) return `<span class="delta-neg">${diff}</span> <span class="delta-unit">nap</span>`;
-      return `<span class="delta-zero">0</span> <span class="delta-unit">nap</span>`;
+      return `<span class="delta-zero">Nincs különbség</span>`;
     }
     function formatLastByTypeHtml(allEntries, today) {
       const pastOrToday = allEntries.filter(e => e.date <= today);

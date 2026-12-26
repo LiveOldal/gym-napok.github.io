@@ -85,30 +85,70 @@
       overflow: hidden;
     }
 
-    /* Közepes iOS widget arányosan 2× nagyítva (360x170 -> 720x340) */
-    .widget-frame-medium {
-      width: 720px;
-      height: 340px;
-      background: var(--surface);
-      border-radius: 40px;
-      padding: 20px 24px;
-      display: grid;
-      grid-template-rows: 36px repeat(3, 1fr);
-      gap: 12px;
+    /* Közepes iOS widget: pontosan a telefon kijelző szélességéhez igazítva, 360:170 aránnyal */
+    .widget-frame-medium-wrap {
+      width: 100vw;
+      height: calc(100vw * (170 / 360));
       overflow: hidden;
+      position: relative;
+    }
+
+    .widget-frame-medium {
+      width: 360px;
+      height: 170px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-rows: 18px repeat(3, 1fr);
+      gap: 6px;
+      overflow: hidden;
+      transform: scale(calc(100vw / 360));
+      transform-origin: top left;
     }
 
     .widget-frame-medium .widget-header {
-      font-size: 20px;
+      font-size: 10px;
       letter-spacing: 0.03em;
+      padding: 1px 2px;
     }
 
+    .widget-frame-medium .header-summary {
+      padding-top: 1px;
+    }
+
+    .widget-frame-medium .status-dot {
+      width: 6px;
+      height: 6px;
+      margin-left: 4px;
+    }
+
+    .widget-frame-medium .day-row {
+      gap: 6px;
+      border-width: 1px;
+      border-radius: 10px;
+      padding: 0 8px;
+    }
+
+    .widget-frame-medium .day-row.type-push { box-shadow: inset 3px 0 0 var(--push); }
+    .widget-frame-medium .day-row.type-pull { box-shadow: inset 3px 0 0 var(--pull); }
+    .widget-frame-medium .day-row.type-leg  { box-shadow: inset 3px 0 0 var(--leg-solid); }
+    .widget-frame-medium .day-row.type-multi { box-shadow: inset 3px 0 0 var(--multi); }
+    .widget-frame-medium .day-row.type-rest { box-shadow: inset 3px 0 0 var(--border); opacity: 0.78; }
+
     .widget-frame-medium .type-badge {
-      font-size: 26px;
+      font-size: 13px;
+      padding: 1px 0 1px 3px;
     }
 
     .widget-frame-medium .date-label {
-      font-size: 22px;
+      font-size: 11px;
+      padding-top: 1px;
+    }
+
+    .widget-frame-medium .msg {
+      font-size: 11px;
+      padding: 4px;
     }
 
     .widget-header {
@@ -217,13 +257,15 @@
 
     <div class="widget-spacer" aria-hidden="true"></div>
 
-    <div class="widget-frame-medium" id="widgetFrameMedium" aria-live="polite">
-      <div class="widget-header">
-        <span class="header-summary" id="headerSummaryMedium"></span>
-        <span class="status-dot" id="statusDotMedium"></span>
-      </div>
-      <div id="rowsContainerMedium" style="display:contents;">
-        <div class="msg">Betöltés...</div>
+    <div class="widget-frame-medium-wrap">
+      <div class="widget-frame-medium" id="widgetFrameMedium" aria-live="polite">
+        <div class="widget-header">
+          <span class="header-summary" id="headerSummaryMedium"></span>
+          <span class="status-dot" id="statusDotMedium"></span>
+        </div>
+        <div id="rowsContainerMedium" style="display:contents;">
+          <div class="msg">Betöltés...</div>
+        </div>
       </div>
     </div>
   </div>

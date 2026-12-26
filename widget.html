@@ -166,7 +166,7 @@
 <body>
   <div class="widget-frame" id="widgetFrame" aria-live="polite">
     <div class="widget-header">
-      <span class="header-summary" id="headerSummary">0 KÉSZ, 4 SZÜKS, 0 HÁT</span>
+      <span class="header-summary" id="headerSummary"></span>
       <span class="status-dot" id="statusDot"></span>
     </div>
     <div id="rowsContainer" style="display:contents;">
@@ -403,6 +403,8 @@
     function renderError(message) {
       const container = document.getElementById('rowsContainer');
       const dot = document.getElementById('statusDot');
+      const summary = document.getElementById('headerSummary');
+      if (summary) summary.textContent = '';
       container.innerHTML = `<div class="msg error">${message}</div>`;
       dot.className = 'status-dot err';
     }

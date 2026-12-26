@@ -77,11 +77,17 @@
       align-items: center;
       font-size: 9.5px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
       color: var(--muted);
       line-height: 1;
       padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .header-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
@@ -90,6 +96,7 @@
       border-radius: 50%;
       background: var(--muted);
       flex-shrink: 0;
+      margin-left: 4px;
     }
     .status-dot.ok { background: var(--leg-solid); }
     .status-dot.err { background: var(--red); }
@@ -155,7 +162,7 @@
 <body>
   <div class="widget-frame" id="widgetFrame" aria-live="polite">
     <div class="widget-header">
-      <span>Utolsó 3 nap</span>
+      <span class="header-summary" id="headerSummary">0✅, 4❌, 0🔜</span>
       <span class="status-dot" id="statusDot"></span>
     </div>
     <div id="rowsContainer" style="display:contents;">
@@ -209,6 +216,26 @@
 
     function dateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMondayOfWeek(d) {
+      const clean = startOfDay(d);
+      const day = clean.getDay();
+      clean.setDate(clean.getDate() + (day === 0 ? -6 : 1 - day));
+      return clean;
+    }
+
+    function getRemainingDaysInWeekIncludingToday(today) {
+      const jsDay = today.getDay();
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      return 7 - idx;
+    }
+
+    function formatCompactWeeklyGoals(pushCount, pullCount, today) {
+      const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
+      const neededRequired = Math.max(0, 4 - doneRequired);
+      const daysLeft = getRemainingDaysInWeekIncludingToday(today);
+      return `${doneRequired}✅, ${neededRequired}❌, ${daysLeft}🔜`;
     }
 
     function getDayNameHu(dateObj) {
@@ -290,13 +317,11 @@
         });
       }
 
-      // Megnézzük, volt-e edzés az elmúlt 3 napban (ma, tegnap, 2 napja)
       const hasRecentWorkout = lastThreeCalendarDays.some(d => d.types.length > 0);
       if (hasRecentWorkout) {
         return lastThreeCalendarDays;
       }
 
-      // Ha régen volt edzés: felső 2 sor rest day (a legutóbbi 2 nap nevével), alsó az utolsó edzés + hány napja
       const workoutDays = Array.from(byDate.values())
         .filter(d => d.types.length > 0)
         .sort((a, b) => b.date - a.date);
@@ -325,6 +350,20 @@
       }
 
       return rows;
+    }
+
+    function updateHeaderSummary(allEntries) {
+      const today = startOfDay(new Date());
+      const monday = getMondayOfWeek(today);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const weekEntries = allEntries.filter(e => e.date >= monday && e.date <= sunday);
+      const pushCount = weekEntries.filter(e => e.type === 'push').length;
+      const pullCount = weekEntries.filter(e => e.type === 'pull').length;
+
+      const el = document.getElementById('headerSummary');
+      if (el) el.textContent = formatCompactWeeklyGoals(pushCount, pullCount, today);
     }
 
     function renderRows(rows) {
@@ -388,6 +427,7 @@
         }
 
         const merged = mergeEntries(text);
+        updateHeaderSummary(merged);
         renderRows(buildWidgetRows(merged));
       } catch (err) {
         renderError(err.message || 'Betöltési hiba');

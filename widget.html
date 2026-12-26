@@ -180,6 +180,7 @@
     const REPO_BRANCH = 'main';
     const REPO_FILE_PATH = 'adatok.txt';
     const SESSION_KEY = 'gym_repo_token';
+    const CACHE_KEY = 'gym_widget_adatok_cache_v1';
 
     const MONTHS_HU = {
       'jan': 0, 'január': 0,
@@ -409,6 +410,33 @@
       dot.className = 'status-dot err';
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function readCachedText() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return '';
+        const parsed = JSON.parse(raw);
+        return typeof parsed?.text === 'string' ? parsed.text : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function writeCachedText(text) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ text, savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
     async function fetchAndRender() {
       const token = sessionStorage.getItem(SESSION_KEY) || '';
       const dot = document.getElementById('statusDot');
@@ -418,25 +446,49 @@
         let text = '';
         if (token) {
           const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
-          const res = await fetch(apiUrl, {
+          const res = await fetchWithTimeout(apiUrl, {
             cache: 'no-store',
             headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) throw new Error(`API HTTP ${res.status}`);
           const json = await res.json();
           text = decodeBase64Utf8(json.content || '');
         } else {
-          const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${REPO_FILE_PATH}?t=${Date.now()}`;
-          const res = await fetch(rawUrl, { cache: 'no-store' });
-          if (!res.ok) throw new Error('Nincs hozzáférés');
-          text = await res.text();
+          const sources = [
+            `./${REPO_FILE_PATH}?t=${Date.now()}`,
+            `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${REPO_FILE_PATH}?t=${Date.now()}`
+          ];
+          let lastError = null;
+          for (const url of sources) {
+            try {
+              const res = await fetchWithTimeout(url, { cache: 'no-store' });
+              if (!res.ok) {
+                lastError = new Error(`HTTP ${res.status}`);
+                continue;
+              }
+              text = await res.text();
+              if (text && text.trim()) break;
+            } catch (e) {
+              lastError = e?.name === 'AbortError' ? new Error('Időtúllépés') : e;
+            }
+          }
+          if (!text) throw lastError || new Error('Betöltési hiba');
         }
 
+        writeCachedText(text);
         const merged = mergeEntries(text);
         updateHeaderSummary(merged);
         renderRows(buildWidgetRows(merged));
       } catch (err) {
-        renderError(err.message || 'Betöltési hiba');
+        const cached = readCachedText();
+        if (cached) {
+          const merged = mergeEntries(cached);
+          updateHeaderSummary(merged);
+          renderRows(buildWidgetRows(merged));
+          dot.className = 'status-dot err';
+          return;
+        }
+        renderError(err?.message || 'Betöltési hiba');
       }
     }
 

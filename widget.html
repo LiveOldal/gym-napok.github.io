@@ -57,23 +57,20 @@
       background: var(--surface);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-      display: grid;
-      place-items: center;
       overflow: hidden;
     }
 
-    /* 1:1-es widget keret: mindig belefér a nézetbe, és nem nyúlik túl */
     .widget-frame {
-      width: min(100vw, 100vh);
-      height: min(100vw, 100vh);
+      width: 100%;
+      height: 100%;
       background:
         radial-gradient(circle at 15% -10%, var(--glow-1), transparent 55%),
         radial-gradient(circle at 90% 10%, var(--glow-2), transparent 50%),
         var(--surface);
-      padding: clamp(8px, 3.2vw, 16px);
+      padding: clamp(8px, 2.6vmin, 14px);
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
-      gap: clamp(5px, 2vw, 10px);
+      gap: clamp(5px, 1.6vmin, 9px);
       overflow: hidden;
     }
 
@@ -81,7 +78,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: clamp(9px, 3vw, 13px);
+      font-size: clamp(9px, 2.4vmin, 12px);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -91,8 +88,8 @@
     }
 
     .status-dot {
-      width: clamp(6px, 2.2vw, 9px);
-      height: clamp(6px, 2.2vw, 9px);
+      width: clamp(6px, 1.8vmin, 8px);
+      height: clamp(6px, 1.8vmin, 8px);
       border-radius: 50%;
       background: var(--muted);
       flex-shrink: 0;
@@ -103,20 +100,20 @@
     .rows {
       display: grid;
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: clamp(4px, 1.8vw, 8px);
+      gap: clamp(4px, 1.4vmin, 8px);
       min-height: 0;
       height: 100%;
     }
 
     .day-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: clamp(4px, 1.4vmin, 8px);
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: clamp(8px, 3vw, 14px);
-      padding: 0 clamp(7px, 2.8vw, 12px);
+      border-radius: clamp(8px, 2.4vmin, 13px);
+      padding: 0 clamp(8px, 2.2vmin, 12px);
       min-height: 0;
       overflow: hidden;
     }
@@ -127,7 +124,7 @@
     .day-row.type-multi { box-shadow: inset 3px 0 0 var(--multi); }
 
     .type-badge {
-      font-size: clamp(11px, 4.1vw, 17px);
+      font-size: clamp(11px, 3.2vmin, 15px);
       font-weight: 800;
       letter-spacing: -0.01em;
       text-transform: capitalize;
@@ -143,11 +140,10 @@
     .day-row.type-multi .type-badge { color: var(--multi); }
 
     .date-label {
-      font-size: clamp(9.5px, 3.3vw, 14px);
+      font-size: clamp(9.5px, 2.5vmin, 12.5px);
       font-weight: 700;
       color: var(--muted);
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .msg {
@@ -155,7 +151,7 @@
       display: grid;
       place-items: center;
       text-align: center;
-      font-size: clamp(10px, 3.5vw, 14px);
+      font-size: clamp(10px, 2.8vmin, 13px);
       font-weight: 700;
       color: var(--muted);
       line-height: 1.3;

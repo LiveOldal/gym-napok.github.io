@@ -75,9 +75,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0;
       color: var(--muted);
       line-height: 1;
       padding: 0 2px;
@@ -162,7 +162,7 @@
 <body>
   <div class="widget-frame" id="widgetFrame" aria-live="polite">
     <div class="widget-header">
-      <span class="header-summary" id="headerSummary">0✅, 4❌, 0🔜</span>
+      <span class="header-summary" id="headerSummary">0 kész, 4 szüks, 0 hát</span>
       <span class="status-dot" id="statusDot"></span>
     </div>
     <div id="rowsContainer" style="display:contents;">
@@ -235,7 +235,7 @@
       const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
       const neededRequired = Math.max(0, 4 - doneRequired);
       const daysLeft = getRemainingDaysInWeekIncludingToday(today);
-      return `${doneRequired}✅, ${neededRequired}❌, ${daysLeft}🔜`;
+      return `${doneRequired} kész, ${neededRequired} szüks, ${daysLeft} hát`;
     }
 
     function getDayNameHu(dateObj) {

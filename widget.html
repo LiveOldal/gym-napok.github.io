@@ -51,11 +51,24 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background: transparent;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-      overflow: hidden;
+      overflow-x: hidden;
+    }
+
+    .widgets-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 4px;
+    }
+
+    .widget-spacer {
+      height: 2cm;
+      width: 100%;
+      flex-shrink: 0;
     }
 
     /* Megjegyzett 2x2-es méret — ne változtasd! */
@@ -69,6 +82,33 @@
       grid-template-rows: 16px repeat(3, 1fr);
       gap: 5px;
       overflow: hidden;
+    }
+
+    /* Közepes iOS widget (széles változat, 170px magasság megtartva) */
+    .widget-frame-medium {
+      width: 360px;
+      max-width: calc(100vw - 8px);
+      height: 170px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-rows: 18px repeat(3, 1fr);
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .widget-frame-medium .widget-header {
+      font-size: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .widget-frame-medium .type-badge {
+      font-size: 13px;
+    }
+
+    .widget-frame-medium .date-label {
+      font-size: 11px;
     }
 
     .widget-header {
@@ -164,13 +204,27 @@
   </style>
 </head>
 <body>
-  <div class="widget-frame" id="widgetFrame" aria-live="polite">
-    <div class="widget-header">
-      <span class="header-summary" id="headerSummary"></span>
-      <span class="status-dot" id="statusDot"></span>
+  <div class="widgets-stack">
+    <div class="widget-frame" id="widgetFrame" aria-live="polite">
+      <div class="widget-header">
+        <span class="header-summary" id="headerSummary"></span>
+        <span class="status-dot" id="statusDot"></span>
+      </div>
+      <div id="rowsContainer" style="display:contents;">
+        <div class="msg">Betöltés...</div>
+      </div>
     </div>
-    <div id="rowsContainer" style="display:contents;">
-      <div class="msg">Betöltés...</div>
+
+    <div class="widget-spacer" aria-hidden="true"></div>
+
+    <div class="widget-frame-medium" id="widgetFrameMedium" aria-live="polite">
+      <div class="widget-header">
+        <span class="header-summary" id="headerSummaryMedium"></span>
+        <span class="status-dot" id="statusDotMedium"></span>
+      </div>
+      <div id="rowsContainerMedium" style="display:contents;">
+        <div class="msg">Betöltés...</div>
+      </div>
     </div>
   </div>
 
@@ -180,7 +234,6 @@
     const REPO_BRANCH = 'main';
     const REPO_FILE_PATH = 'adatok.txt';
     const SESSION_KEY = 'gym_repo_token';
-    const CACHE_KEY = 'gym_widget_adatok_cache_v1';
 
     const MONTHS_HU = {
       'jan': 0, 'január': 0,
@@ -241,6 +294,13 @@
       const neededRequired = Math.max(0, 4 - doneRequired);
       const daysLeft = getRemainingDaysInWeekIncludingToday(today);
       return `${doneRequired} KÉSZ, ${neededRequired} SZÜKS, ${daysLeft} HÁT`;
+    }
+
+    function formatFullWeeklyGoals(pushCount, pullCount, today) {
+      const doneRequired = Math.min(pushCount, 2) + Math.min(pullCount, 2);
+      const neededRequired = Math.max(0, 4 - doneRequired);
+      const daysLeft = getRemainingDaysInWeekIncludingToday(today);
+      return `${doneRequired} KÉSZ · ${neededRequired} SZÜKSÉGES · ${daysLeft} HÁTRA`;
     }
 
     function getDayNameHu(dateObj) {
@@ -369,11 +429,15 @@
 
       const el = document.getElementById('headerSummary');
       if (el) el.textContent = formatCompactWeeklyGoals(pushCount, pullCount, today);
+
+      const elMed = document.getElementById('headerSummaryMedium');
+      if (elMed) elMed.textContent = formatFullWeeklyGoals(pushCount, pullCount, today);
     }
 
-    function renderRows(rows) {
-      const container = document.getElementById('rowsContainer');
-      const dot = document.getElementById('statusDot');
+    function renderRowsToTarget(rows, containerId, dotId) {
+      const container = document.getElementById(containerId);
+      const dot = document.getElementById(dotId);
+      if (!container || !dot) return;
 
       if (!rows || rows.length === 0) {
         container.innerHTML = '<div class="msg">Nincs adat</div>';
@@ -401,14 +465,26 @@
       dot.className = 'status-dot ok';
     }
 
-    function renderError(message) {
-      const container = document.getElementById('rowsContainer');
-      const dot = document.getElementById('statusDot');
-      const summary = document.getElementById('headerSummary');
-      if (summary) summary.textContent = '';
-      container.innerHTML = `<div class="msg error">${message}</div>`;
-      dot.className = 'status-dot err';
+    function renderRows(rows) {
+      renderRowsToTarget(rows, 'rowsContainer', 'statusDot');
+      renderRowsToTarget(rows, 'rowsContainerMedium', 'statusDotMedium');
     }
+
+    function renderError(message) {
+      for (const [containerId, dotId, summaryId] of [
+        ['rowsContainer', 'statusDot', 'headerSummary'],
+        ['rowsContainerMedium', 'statusDotMedium', 'headerSummaryMedium']
+      ]) {
+        const container = document.getElementById(containerId);
+        const dot = document.getElementById(dotId);
+        const summary = document.getElementById(summaryId);
+        if (summary) summary.textContent = '';
+        if (container) container.innerHTML = `<div class="msg error">${message}</div>`;
+        if (dot) dot.className = 'status-dot err';
+      }
+    }
+
+    const CACHE_KEY = 'gym_widget_adatok_cache_v1';
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
       const controller = new AbortController();
@@ -440,7 +516,9 @@
     async function fetchAndRender() {
       const token = sessionStorage.getItem(SESSION_KEY) || '';
       const dot = document.getElementById('statusDot');
+      const dotMed = document.getElementById('statusDotMedium');
       dot.className = 'status-dot';
+      if (dotMed) dotMed.className = 'status-dot';
 
       try {
         let text = '';
@@ -486,6 +564,8 @@
           updateHeaderSummary(merged);
           renderRows(buildWidgetRows(merged));
           dot.className = 'status-dot err';
+          const dotMed = document.getElementById('statusDotMedium');
+          if (dotMed) dotMed.className = 'status-dot err';
           return;
         }
         renderError(err?.message || 'Betöltési hiba');

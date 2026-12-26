@@ -23,6 +23,7 @@
       --pull: #0ea5e9;
       --leg-solid: #059669;
       --multi: #dc2626;
+      --rest: #64748b;
       --red: #dc2626;
     }
 
@@ -39,6 +40,7 @@
         --pull: #38bdf8;
         --leg-solid: #10b981;
         --multi: #f45b5b;
+        --rest: #94a3b8;
         --red: #ef4444;
       }
     }
@@ -56,7 +58,7 @@
       overflow: hidden;
     }
 
-    /* Fix 2x2-es widget doboz a bal felső sarokban, hogy a kivágó keretbe biztosan beleférjen */
+    /* Megjegyzett 2x2-es méret — ne változtasd! */
     .widget-frame {
       width: 170px;
       height: 170px;
@@ -109,6 +111,7 @@
     .day-row.type-pull { box-shadow: inset 3px 0 0 var(--pull); }
     .day-row.type-leg  { box-shadow: inset 3px 0 0 var(--leg-solid); }
     .day-row.type-multi { box-shadow: inset 3px 0 0 var(--multi); }
+    .day-row.type-rest { box-shadow: inset 3px 0 0 var(--border); opacity: 0.78; }
 
     .type-badge {
       font-size: 12px;
@@ -125,6 +128,7 @@
     .day-row.type-pull .type-badge { color: var(--pull); }
     .day-row.type-leg  .type-badge { color: var(--leg-solid); }
     .day-row.type-multi .type-badge { color: var(--multi); }
+    .day-row.type-rest .type-badge { color: var(--muted); }
 
     .date-label {
       font-size: 10px;
@@ -181,6 +185,8 @@
       'dec': 11, 'december': 11
     };
 
+    const FULL_DAY_NAMES = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+
     const BASE_DATA = `Gym data
 2026. dec. 15. - push day
 2026. dec. 16. - pull day
@@ -203,6 +209,11 @@
 
     function dateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDayNameHu(dateObj) {
+      const jsDay = dateObj.getDay();
+      return FULL_DAY_NAMES[jsDay === 0 ? 6 : jsDay - 1];
     }
 
     function parseLine(line) {
@@ -248,48 +259,98 @@
       return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
     }
 
-    function formatRel(targetDate, today) {
+    function formatDaysAgo(targetDate, today) {
       const diff = Math.round((startOfDay(today) - startOfDay(targetDate)) / (1000 * 60 * 60 * 24));
       if (diff === 0) return 'ma';
       if (diff === 1) return 'tegnap';
       return `${diff} napja`;
     }
 
-    function getLastThreeDays(allEntries) {
+    function buildWidgetRows(allEntries) {
       const today = startOfDay(new Date());
       const byDate = new Map();
+      let lastWorkout = null;
+
       for (const e of allEntries) {
         if (e.date > today) continue;
         if (!byDate.has(e.key)) byDate.set(e.key, { date: e.date, types: [] });
         byDate.get(e.key).types.push(e.type);
       }
-      return Array.from(byDate.values())
-        .sort((a, b) => b.date - a.date)
-        .slice(0, 3);
+
+      const lastThreeCalendarDays = [];
+      for (let offset = 0; offset < 3; offset++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - offset);
+        const k = dateKey(d);
+        const entry = byDate.get(k);
+        lastThreeCalendarDays.push({
+          date: d,
+          types: entry ? entry.types : [],
+          rightText: getDayNameHu(d)
+        });
+      }
+
+      // Megnézzük, volt-e edzés az elmúlt 3 napban (ma, tegnap, 2 napja)
+      const hasRecentWorkout = lastThreeCalendarDays.some(d => d.types.length > 0);
+      if (hasRecentWorkout) {
+        return lastThreeCalendarDays;
+      }
+
+      // Ha régen volt edzés: felső 2 sor rest day (a legutóbbi 2 nap nevével), alsó az utolsó edzés + hány napja
+      const workoutDays = Array.from(byDate.values())
+        .filter(d => d.types.length > 0)
+        .sort((a, b) => b.date - a.date);
+
+      lastWorkout = workoutDays[0] || null;
+
+      const d0 = new Date(today);
+      const d1 = new Date(today);
+      d1.setDate(today.getDate() - 1);
+
+      const rows = [
+        { date: d0, types: [], rightText: getDayNameHu(d0) },
+        { date: d1, types: [], rightText: getDayNameHu(d1) }
+      ];
+
+      if (lastWorkout) {
+        rows.push({
+          date: lastWorkout.date,
+          types: lastWorkout.types,
+          rightText: formatDaysAgo(lastWorkout.date, today)
+        });
+      } else {
+        const d2 = new Date(today);
+        d2.setDate(today.getDate() - 2);
+        rows.push({ date: d2, types: [], rightText: getDayNameHu(d2) });
+      }
+
+      return rows;
     }
 
-    function renderRows(days) {
+    function renderRows(rows) {
       const container = document.getElementById('rowsContainer');
       const dot = document.getElementById('statusDot');
-      const today = startOfDay(new Date());
 
-      if (!days || days.length === 0) {
+      if (!rows || rows.length === 0) {
         container.innerHTML = '<div class="msg">Nincs adat</div>';
         dot.className = 'status-dot ok';
         return;
       }
 
-      container.innerHTML = days.map(d => {
-        const isMulti = d.types.length > 1;
-        const kind = isMulti ? 'multi' : d.types[0];
-        const label = isMulti
-          ? d.types.map(t => capitalize(t)).join('+')
-          : `${capitalize(d.types[0])} day`;
-        const rel = formatRel(d.date, today);
+      container.innerHTML = rows.map(d => {
+        let kind = 'rest';
+        let label = 'Rest day';
+        if (d.types && d.types.length > 1) {
+          kind = 'multi';
+          label = d.types.map(t => capitalize(t)).join('+');
+        } else if (d.types && d.types.length === 1) {
+          kind = d.types[0];
+          label = `${capitalize(d.types[0])} day`;
+        }
         return `
           <div class="day-row type-${kind}">
             <span class="type-badge">${label}</span>
-            <span class="date-label">${rel}</span>
+            <span class="date-label">${d.rightText}</span>
           </div>
         `;
       }).join('');
@@ -327,7 +388,7 @@
         }
 
         const merged = mergeEntries(text);
-        renderRows(getLastThreeDays(merged));
+        renderRows(buildWidgetRows(merged));
       } catch (err) {
         renderError(err.message || 'Betöltési hiba');
       }

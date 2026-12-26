@@ -85,30 +85,61 @@
       overflow: hidden;
     }
 
-    /* Közepes iOS widget arányosan 2× nagyítva (360x170 -> 720x340) */
+    /* Közepes iOS widget arányosan 4× nagyítva (360x170 -> 1440x680) */
     .widget-frame-medium {
-      width: 720px;
-      height: 340px;
+      width: 1440px;
+      height: 680px;
       background: var(--surface);
-      border-radius: 40px;
-      padding: 20px 24px;
+      border-radius: 80px;
+      padding: 40px 48px;
       display: grid;
-      grid-template-rows: 36px repeat(3, 1fr);
-      gap: 12px;
+      grid-template-rows: 72px repeat(3, 1fr);
+      gap: 24px;
       overflow: hidden;
     }
 
     .widget-frame-medium .widget-header {
-      font-size: 20px;
+      font-size: 40px;
       letter-spacing: 0.03em;
+      padding: 4px 8px;
     }
 
+    .widget-frame-medium .header-summary {
+      padding-top: 4px;
+    }
+
+    .widget-frame-medium .status-dot {
+      width: 24px;
+      height: 24px;
+      margin-left: 16px;
+    }
+
+    .widget-frame-medium .day-row {
+      gap: 24px;
+      border-width: 4px;
+      border-radius: 40px;
+      padding: 0 32px;
+    }
+
+    .widget-frame-medium .day-row.type-push { box-shadow: inset 12px 0 0 var(--push); }
+    .widget-frame-medium .day-row.type-pull { box-shadow: inset 12px 0 0 var(--pull); }
+    .widget-frame-medium .day-row.type-leg  { box-shadow: inset 12px 0 0 var(--leg-solid); }
+    .widget-frame-medium .day-row.type-multi { box-shadow: inset 12px 0 0 var(--multi); }
+    .widget-frame-medium .day-row.type-rest { box-shadow: inset 12px 0 0 var(--border); opacity: 0.78; }
+
     .widget-frame-medium .type-badge {
-      font-size: 26px;
+      font-size: 52px;
+      padding: 4px 0 4px 12px;
     }
 
     .widget-frame-medium .date-label {
-      font-size: 22px;
+      font-size: 44px;
+      padding-top: 4px;
+    }
+
+    .widget-frame-medium .msg {
+      font-size: 44px;
+      padding: 16px;
     }
 
     .widget-header {

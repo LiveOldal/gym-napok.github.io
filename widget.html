@@ -104,11 +104,11 @@
     }
 
     .widget-frame-medium .type-badge {
-      font-size: 26px;
+      font-size: 30px;
     }
 
     .widget-frame-medium .date-label {
-      font-size: 22px;
+      font-size: 25px;
     }
 
     .widget-header {
@@ -160,9 +160,14 @@
     .day-row.type-leg  { box-shadow: inset 6px 0 0 var(--leg-solid); }
     .day-row.type-multi { box-shadow: inset 6px 0 0 var(--multi); }
     .day-row.type-rest { box-shadow: inset 6px 0 0 var(--border); opacity: 0.78; }
+    .day-row.is-today { background: #dce3ed; }
+
+    @media (prefers-color-scheme: dark) {
+      .day-row.is-today { background: #292e3d; }
+    }
 
     .type-badge {
-      font-size: 23px;
+      font-size: 27px;
       font-weight: 800;
       letter-spacing: -0.01em;
       text-transform: capitalize;
@@ -180,7 +185,7 @@
     .day-row.type-rest .type-badge { color: var(--muted); }
 
     .date-label {
-      font-size: 19.6px;
+      font-size: 23px;
       font-weight: 700;
       line-height: 1.2;
       color: var(--muted);
@@ -456,7 +461,7 @@
           label = `${capitalize(d.types[0])} day`;
         }
         return `
-          <div class="day-row type-${kind}">
+          <div class="day-row type-${kind}${dateKey(d.date) === dateKey(new Date()) ? ' is-today' : ''}">
             <span class="type-badge">${label}</span>
             <span class="date-label">${d.rightText}</span>
           </div>

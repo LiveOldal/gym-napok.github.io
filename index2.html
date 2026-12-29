@@ -290,6 +290,7 @@
     summary { cursor: pointer; font-size: 0.84rem; color: var(--muted); font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     summary::-webkit-details-marker { display: none; }
     textarea { width: 100%; min-height: 140px; margin-top: 12px; background: var(--textarea-bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; line-height: 1.45; }
+    #notesInput { margin-top: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif; font-size: 0.9rem; resize: vertical; }
     .btn-save { margin-top: 8px; width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
     .btn-save:disabled { opacity: 0.6; cursor: wait; }
 
@@ -402,13 +403,21 @@
       <div class="stats-breakdown" id="statsBreakdown"></div>
     </div>
 
+    <div class="card" id="notesCard">
+      <div class="section-label">
+        <span>Saját jegyzetek</span>
+      </div>
+      <textarea id="notesInput" placeholder="Írd ide a saját jegyzeteidet..."></textarea>
+      <button type="button" class="btn-save" id="saveNotesBtn">Mentés</button>
+    </div>
+
     <div class="utility-row">
       <button class="btn-ghost" id="copyBtn">📋 Szöveges kimutatás másolása</button>
     </div>
 
     <details>
       <summary>
-        <span>📝 Jegyzet adatok (adatok.txt)</span>
+        <span>Adatok</span>
         <span>Szerkesztés ▾</span>
       </summary>
       <textarea id="rawInput" placeholder="Illeszd be ide a 2026. dec. 20. utáni Gym data sorokat..."></textarea>
@@ -423,6 +432,7 @@
     const REPO_NAME = 'gym-napok.github.io';
     const REPO_BRANCH = 'main';
     const REPO_FILE_PATH = 'adatok.txt';
+    const NOTES_FILE_PATH = 'jegyzetek.txt';
     const SESSION_KEY = 'gym_repo_token';
 
     const sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
@@ -642,8 +652,10 @@
 —— ÚJ HÉT ——`;
 
     let currentFileSha = null;
+    let currentNotesSha = null;
     let currentRepoIncremental = '';
     let isSaving = false;
+    let isSavingNotes = false;
     let latestPlainText = '';
     let availableMonths = [];
     let rightMonthIndex = 0;
@@ -1231,6 +1243,50 @@
       }
     }
 
+    async function fetchNotesFile() {
+      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${NOTES_FILE_PATH}?ref=${encodeURIComponent(REPO_BRANCH)}&t=${Date.now()}`;
+      const res = await fetch(apiUrl, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${sessionToken}` }
+      });
+      if (res.status === 404) {
+        currentNotesSha = null;
+        return '';
+      }
+      if (!res.ok) {
+        if (res.status === 401) { sessionStorage.removeItem(SESSION_KEY); window.location.replace('./index.html'); }
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || `Jegyzet olvasási hiba (HTTP ${res.status})`);
+      }
+      const json = await res.json();
+      currentNotesSha = json.sha || null;
+      return decodeBase64Utf8(json.content || '');
+    }
+
+    async function saveNotesFile(text) {
+      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${NOTES_FILE_PATH}`;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const body = { message: 'Update jegyzetek.txt', content: encodeBase64Utf8(text), branch: REPO_BRANCH };
+        if (currentNotesSha) body.sha = currentNotesSha;
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (res.status === 409 && attempt === 0) {
+          await fetchNotesFile();
+          continue;
+        }
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.message || `Jegyzet mentési hiba (HTTP ${res.status})`);
+        }
+        const savedJson = await res.json();
+        currentNotesSha = savedJson.content?.sha || null;
+        return;
+      }
+    }
+
     function analyze(incrementalText) {
       const today = startOfDay(new Date());
       const todayKey = dateKey(today);
@@ -1613,6 +1669,23 @@
     document.getElementById('nextPairBtn').addEventListener('click', () => { if (rightMonthIndex < availableMonths.length - 1) { rightMonthIndex += 1; selectedHistoryDateKey = null; renderDualMonthHistory(lastAnalyzedData); renderStatsView(lastAnalyzedData); } });
     document.getElementById('todayPairBtn').addEventListener('click', () => { const latestIndex = availableMonths.length - 1; if (latestIndex >= 1 && rightMonthIndex !== latestIndex) { rightMonthIndex = latestIndex; selectedHistoryDateKey = null; renderDualMonthHistory(lastAnalyzedData); renderStatsView(lastAnalyzedData); } });
 
+    document.getElementById('saveNotesBtn').addEventListener('click', async () => {
+      if (isSavingNotes) return;
+      const btn = document.getElementById('saveNotesBtn');
+      const notesInput = document.getElementById('notesInput');
+      isSavingNotes = true;
+      btn.disabled = true;
+      try {
+        await saveNotesFile(notesInput.value);
+        showToast('Jegyzetek mentve');
+      } catch (err) {
+        showToast(err.message || 'Jegyzet mentési hiba', true);
+      } finally {
+        isSavingNotes = false;
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('recalcBtn').addEventListener('click', async () => {
       if (isSaving) return;
       isSaving = true;
@@ -1640,9 +1713,13 @@
     if (sessionToken) {
       (async () => {
         try {
-          const repoText = await fetchRepoFile();
+          const [repoText, notesText] = await Promise.all([
+            fetchRepoFile(),
+            fetchNotesFile().catch(() => '')
+          ]);
           currentRepoIncremental = extractIncrementalLines(repoText, false);
           document.getElementById('rawInput').value = currentRepoIncremental;
+          document.getElementById('notesInput').value = notesText;
           render(currentRepoIncremental, { resetToCurrentPair: true });
         } catch (err) {
           document.getElementById('heroTitle').textContent = 'Betöltési hiba';

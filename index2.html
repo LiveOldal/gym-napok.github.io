@@ -131,7 +131,9 @@
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--card-shadow); }
     .card.is-historical { border: 1.5px solid var(--yellow); }
-    .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .section-label > span:first-child { flex-shrink: 0; white-space: nowrap; }
+    #weeklyGoalsSummary { text-align: right; line-height: 1.3; }
 
     .hero-card { position: relative; overflow: hidden; background: var(--hero-bg); border: 1px solid var(--hero-border); }
     .hero-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top right, var(--hero-glow, var(--push-glow)), transparent 65%); pointer-events: none; }
